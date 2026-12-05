@@ -20,3 +20,11 @@ O cadastro não está embutido neste repositório público. Após importar, ele 
 ## Publicação
 
 O site é estático e pode ser publicado no GitHub Pages. O Service Worker usa uma nova versão de cache para os navegadores receberem a atualização.
+## Versão v4 (esta atualização)
+
+- **Celular:** tela sem rolagem lateral (`100dvh` + safe-area), cabeçalho compacto só com ícones e equipe em **cartões** no lugar da tabela larga.
+- **Importar planilha:** aceita `.xlsx`, `.xls`, `.csv`, `.tsv`, `.txt` ou texto colado direto do Excel. Cabeçalhos com ou sem acento.
+- **Sincronizar responsáveis:** atualiza o responsável de cada loja pelo **setor** do cadastro (auditorias já salvas não mudam).
+- **Equipe:** colunas "Na lista" (lojas do setor nesta ferramenta) e "Auditadas", destaque âmbar quando difere de "Lojas atendidas", selo NOVO (até 90 dias) e aviso de setores sem cadastro.
+- **Auditoria:** barra de progresso, filtros (Todas / Aguardando / Conferidas / Divergentes), busca por setor e selo de divergência no cartão.
+- **PWA:** cache `cko-v4`, página principal com rede primeiro (atualiza sozinha), logo oficial no cabeçalho e manifest corrigido.

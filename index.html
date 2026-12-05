@@ -32,8 +32,8 @@
         
         /* Estilo para PWA e Safe Areas */
         header { 
-            padding-top: max(1.5rem, env(safe-area-inset-top));
-            padding-bottom: 1.5rem;
+            padding-top: max(.9rem, env(safe-area-inset-top));
+            padding-bottom: .9rem;
         }
         
         /* Ajuste de inputs para não dar zoom no iOS */
@@ -50,36 +50,38 @@
             transform: scale(0.98);
             transition: transform 0.1s;
         }
+    html,body{max-width:100%;overflow-x:hidden}
+        body{min-height:100dvh;padding-bottom:calc(5rem + env(safe-area-inset-bottom))!important}
+        #auditModal > div{max-height:92dvh!important}
+        input,textarea{user-select:text;-webkit-user-select:text}
+        textarea{font-size:16px}
+        .chip{white-space:nowrap;flex:none}
     </style>
 </head>
 <body class="pb-20">
 
-    <header class="bg-slate-900 text-white px-6 sticky top-0 z-50 shadow-md">
-        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+    <header class="bg-slate-900 text-white px-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
             <div class="flex items-center gap-3 w-full md:w-auto justify-center md:justify-start">
-                <svg width="40" height="40" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-lg">
-                    <rect width="100" height="100" rx="22" fill="#4f46e5"/>
-                    <path d="M30 50L45 65L75 35" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="25" y="25" width="50" height="50" rx="4" stroke="white" stroke-width="3" stroke-dasharray="4 4" opacity="0.5"/>
-                </svg>
+                <img src="logo.png" alt="CKO Pro" class="w-11 h-11 rounded-full drop-shadow-lg">
                 <div>
-                    <h1 class="text-2xl font-black tracking-tight leading-none">AUDITORIA <span class="text-indigo-400">CKO</span></h1>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight leading-none">AUDITORIA <span class="text-indigo-400">CKO</span></h1>
                     <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Smart Management System</p>
                 </div>
             </div>
             <div class="flex gap-2 w-full md:w-auto">
-                <button onclick="confirmReset()" class="active-scale flex-1 md:flex-none bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white p-3 rounded-xl transition-all font-bold text-xs border border-red-500/20 flex items-center justify-center gap-2">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i> Resetar
+                <button onclick="confirmReset()" aria-label="Resetar" class="active-scale flex-1 md:flex-none bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white p-3 rounded-xl transition-all font-bold text-xs border border-red-500/20 flex items-center justify-center gap-2">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i> <span class="hidden sm:inline">Resetar</span>
                 </button>
                 <button onclick="exportBackup()" class="active-scale flex-1 md:flex-none bg-slate-700 hover:bg-slate-600 p-3 rounded-xl flex items-center justify-center gap-2 transition-all font-bold text-xs text-white" title="Baixar backup de auditorias e equipe">
-                    <i data-lucide="download" class="w-4 h-4"></i> Backup
+                    <i data-lucide="download" class="w-4 h-4"></i> <span class="hidden sm:inline">Backup</span>
                 </button>
                 <label for="restoreInput" class="active-scale flex-1 md:flex-none bg-slate-700 hover:bg-slate-600 p-3 rounded-xl flex items-center justify-center gap-2 transition-all font-bold text-xs text-white cursor-pointer" title="Restaurar backup JSON">
-                    <i data-lucide="upload" class="w-4 h-4"></i> Restaurar
+                    <i data-lucide="upload" class="w-4 h-4"></i> <span class="hidden sm:inline">Restaurar</span>
                 </label>
                 <input id="restoreInput" type="file" accept="application/json,.json" class="hidden" onchange="restoreBackup(event)">
-                <button onclick="exportToExcel()" class="active-scale flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 p-3 rounded-xl flex items-center justify-center gap-2 transition-all font-bold text-xs text-white">
-                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar CSV
+                <button onclick="exportToExcel()" aria-label="Exportar CSV" class="active-scale flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 p-3 rounded-xl flex items-center justify-center gap-2 transition-all font-bold text-xs text-white">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span class="hidden sm:inline">Exportar CSV</span>
                 </button>
             </div>
         </div>
@@ -125,12 +127,16 @@
             </div>
         </div>
 
+        <div class="bg-white rounded-2xl border border-slate-200 card-shadow p-4"><div class="flex justify-between text-[11px] font-black uppercase text-slate-500 mb-2"><span>Progresso da auditoria</span><span id="progressText">0%</span></div><div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="progressBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width:0%"></div></div></div>
+
         <div class="relative">
             <i data-lucide="search" class="absolute left-4 top-4 text-slate-400 w-5 h-5"></i>
-            <input type="text" id="searchInput" placeholder="Buscar unidade ou colaborador..." 
+            <input type="text" id="searchInput" placeholder="Buscar loja, colaborador ou setor..."
                 class="w-full pl-12 pr-4 py-4 rounded-2xl border-none card-shadow outline-none text-slate-700 font-medium"
                 oninput="filterStores()">
         </div>
+
+        <div id="statusChips" class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4"></div>
 
         <div id="storeList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
@@ -141,15 +147,20 @@
                     <div>
                         <p class="text-xs font-black uppercase tracking-widest text-indigo-300">Cadastro operacional</p>
                         <h2 class="text-2xl font-black mt-1">Equipe / Promotores</h2>
-                        <p class="text-sm text-indigo-100/80 mt-2 max-w-2xl">Importe o arquivo TXT/CSV/TSV para consultar setor, cidade, data de contratação e lojas atendidas. O cadastro é salvo somente neste navegador; não é enviado a um servidor.</p>
+                        <p class="text-sm text-indigo-100/80 mt-2 max-w-2xl">Importe a planilha (Excel, CSV, TSV ou TXT) para consultar setor, cidade, data de contratação e lojas atendidas. O cadastro é salvo somente neste navegador; não é enviado a um servidor.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <label for="teamFile" class="active-scale inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 px-4 py-3 text-sm font-black cursor-pointer"><i data-lucide="file-up" class="w-4 h-4"></i> Importar cadastro</label>
-                        <input id="teamFile" type="file" accept=".txt,.tsv,.csv,text/plain,text/csv" class="hidden" onchange="importTeamFile(event)">
+                        <input id="teamFile" type="file" accept=".xlsx,.xls,.txt,.tsv,.csv,text/plain,text/csv" class="hidden" onchange="importTeamFile(event)">
                         <button onclick="exportTeamCsv()" class="active-scale inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-3 text-sm font-black"><i data-lucide="file-down" class="w-4 h-4"></i> Exportar equipe</button>
+                        <button onclick="syncResponsaveis()" class="active-scale inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-3 text-sm font-black"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Sincronizar responsáveis</button>
                     </div>
                 </div>
                 <p id="teamSource" class="text-xs text-indigo-200 mt-3">Nenhum cadastro importado ainda.</p>
+                <details class="mt-3"><summary class="text-xs font-bold text-indigo-200 cursor-pointer">Ou cole direto do Excel</summary>
+                    <textarea id="teamPaste" rows="4" class="w-full mt-2 p-3 rounded-xl bg-white/10 text-white placeholder-indigo-300 text-xs" placeholder="Copie as linhas da planilha (com o cabeçalho) e cole aqui"></textarea>
+                    <button onclick="importTeamPaste()" class="active-scale mt-2 w-full rounded-xl bg-indigo-500 px-4 py-3 text-sm font-black">Importar texto colado</button>
+                </details>
             </div>
 
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -158,6 +169,8 @@
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow"><p class="text-[10px] text-emerald-500 uppercase font-black">Cidades</p><p id="teamCities" class="text-2xl font-black text-emerald-600 mt-1">0</p></div>
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow"><p class="text-[10px] text-amber-500 uppercase font-black">Lojas atendidas</p><p id="teamStores" class="text-2xl font-black text-amber-600 mt-1">0</p></div>
             </div>
+
+            <div id="teamAlerts" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-4 text-xs font-semibold leading-relaxed"></div>
 
             <div class="grid grid-cols-1 md:grid-cols-[1fr_220px] gap-3">
                 <div class="relative"><i data-lucide="search" class="absolute left-4 top-4 text-slate-400 w-5 h-5"></i><input id="teamSearch" type="text" placeholder="Buscar nome, setor, cidade ou ID..." class="w-full pl-12 pr-4 py-4 rounded-2xl border-none card-shadow outline-none text-slate-700 font-medium" oninput="renderTeam()"></div>
@@ -169,9 +182,10 @@
                     <div><h3 class="font-black text-slate-800">Cadastro de colaboradores</h3><p class="text-xs text-slate-500 mt-1">Logins Retail X ocultos por padrão.</p></div>
                     <button id="toggleLogins" onclick="toggleTeamLogins()" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl px-3 py-2"><i data-lucide="eye" class="w-4 h-4 inline mr-1"></i> Revelar logins</button>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm min-w-[920px]">
-                        <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Setor</th><th class="px-4 py-3">Colaborador</th><th class="px-4 py-3">ID</th><th class="px-4 py-3">Cidade</th><th class="px-4 py-3">Contratação</th><th class="px-4 py-3">Lojas</th><th class="px-4 py-3">Login Retail X</th></tr></thead>
+                <div id="teamCards" class="md:hidden divide-y divide-slate-100"></div>
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left text-sm min-w-[720px]">
+                        <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Setor</th><th class="px-4 py-3">Colaborador</th><th class="px-4 py-3">ID</th><th class="px-4 py-3">Cidade</th><th class="px-4 py-3">Contratação</th><th class="px-4 py-3">Lojas</th><th class="px-4 py-3">Na lista</th><th class="px-4 py-3">Auditadas</th><th class="px-4 py-3">Login Retail X</th></tr></thead>
                         <tbody id="teamRows" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
@@ -283,14 +297,14 @@
         </div>
     </div>
 
-    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-8 py-4 rounded-2xl text-sm font-bold opacity-0 pointer-events-none transition-all duration-500 shadow-2xl z-[100] flex items-center gap-3"></div>
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 max-w-[90vw] text-center rounded-2xl text-sm font-bold opacity-0 pointer-events-none transition-all duration-500 shadow-2xl z-[100] flex items-center gap-3"></div>
 
     <script>
         const officialStores = [
             { id: '0014W00002e9KqTQAU', name: 'COMERCIAL ESPERANCA SUZANO', canal: 'C&C', setor: 'SP547', colab: 'GISLAINE DUARTE DA SILVA' },
             { id: '0018a000022TUUnAAO', name: 'SEMAR POA', canal: 'NMR', setor: 'SPC346', colab: 'LETICIA DA SILVA SAMPAIO' },
             { id: '0014W00002e9I12QAE', name: 'ATACADAO FERRAZ DE VASCONCELOS', canal: 'C&C', setor: 'SPC397', colab: 'ALIANA STHEFANI MORAES DA SILVA' },
-            { id: '0014W00002e9I12QAE_2', name: 'ATACADAO FERRAZ DE VASCONCELOS', canal: 'C&C', setor: 'SPCIV08', colab: 'BRAYAN MENDES LIMA' },
+            { id: '0014W00002e9I12QAE_2', name: 'ATACADAO FERRAZ DE VASCONCELOS', canal: 'C&C', setor: 'SPCJV08', colab: 'BRAYAN MENDES LIMA' },
             { id: '0014W00002e9I12QAE_3', name: 'ATACADAO FERRAZ DE VASCONCELOS', canal: 'C&C', setor: 'PROJ-MAIS-SPC553', colab: 'GIOVANNA COLONNO' },
             { id: '0018a00001x72cLAAQ', name: 'ROSSI EST DO LAGEADO VELHO 1013', canal: 'NMR', setor: 'SPC393', colab: 'ERMESON RIBEIRO LOPES' },
             { id: '0018a00001x72evAAA', name: 'ROSSI R CARVALHO DE ARAUJO 12', canal: 'NMR', setor: 'SPC383', colab: 'ERMESON RIBEIRO LOPES' },
@@ -299,7 +313,7 @@
             { id: '0014W00002e9KlpQAE', name: 'ASSAI ITAQUAQUECETUBA 75', canal: 'C&C', setor: 'SPC374', colab: 'FERNANDA LUANA ROCHA' },
             { id: '0014W00002e9J9uQAE', name: 'D AVO ITAQUAQUECETUBA', canal: 'NMR', setor: 'SPC374', colab: 'FERNANDA LUANA ROCHA' },
             { id: '0018a00001x72eUAAQ', name: 'REDE DROGA LESTE ITALO ADAMI 750', canal: 'DPP', setor: 'SPC374', colab: 'FERNANDA LUANA ROCHA' },
-            { id: '0014W00002e9KEVQA2', name: 'ROSSI JARDIM BARAO', canal: 'NMR', setor: 'SPC477', colab: 'GISELE CRISTINA BANEIRA' },
+            { id: '0014W00002e9KEVQA2', name: 'ROSSI JARDIM BARAO', canal: 'NMR', setor: 'SPC477', colab: 'GISELE CRISTINA BANDEIRA' },
             { id: '0014W00002e9JrAQAU', name: 'SHIBATA FERRAZ DE VASCONCELOS', canal: 'NMR', setor: 'SPC477', colab: 'GISELE CRISTINA BANDEIRA' },
             { id: '001Ho00001Z3pFUIZ', name: 'REDE ROSSI R ABEL BAPTISTA CAMILO', canal: 'NMR', setor: 'SP547', colab: 'GISLAINE DUARTE DA SILVA' },
             { id: '0018a000026L7DBAA0', name: 'ATACADAO ITAQUAQUECETUBA', canal: 'C&C', setor: 'SPC445', colab: 'JACKELINE AMBROZINA SILVA TOSTES' },
@@ -380,6 +394,23 @@
             const t = localStorage.getItem('aud_team_v1');
             const source = localStorage.getItem('aud_team_source_v1');
             stores = s ? JSON.parse(s) : officialStores;
+            if (s) {
+                const corrections = {
+                    '0014W00002e9I12QAE_2': { setor: ['SPCIV08', 'SPCJV08'] },
+                    '0014W00002e9KEVQA2': { colab: ['GISELE CRISTINA BANEIRA', 'GISELE CRISTINA BANDEIRA'] }
+                };
+                let migrated = false;
+                stores = stores.map(store => {
+                    const fields = corrections[store.id];
+                    if (!fields) return store;
+                    const updated = { ...store };
+                    Object.entries(fields).forEach(([key, [oldValue, newValue]]) => {
+                        if (updated[key] === oldValue) { updated[key] = newValue; migrated = true; }
+                    });
+                    return updated;
+                });
+                if (migrated) localStorage.setItem('aud_stores_final', JSON.stringify(stores));
+            }
             audits = a ? JSON.parse(a) : {};
             team = t ? JSON.parse(t) : [];
             teamSourceName = source || '';
@@ -404,9 +435,9 @@
             return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
         }
 
-        function renderStores(filtered = null) {
+        function renderStores() {
             const container = document.getElementById('storeList');
-            const data = filtered || stores;
+            const data = getFiltered();
             
             if (data.length === 0) {
                 container.innerHTML = `<div class="col-span-full py-20 text-center text-slate-400 font-bold uppercase tracking-widest opacity-30">Nenhum resultado</div>`;
@@ -416,6 +447,8 @@
             container.innerHTML = data.map(store => {
                 const audit = audits[store.id];
                 const isPendente = !audit || audit.status === 'Pendente';
+                const diff = (!isPendente && audit.totalCKO !== audit.retailQty) ? audit.totalCKO - audit.retailQty : null;
+                const divBadge = diff === null ? '' : `<span class="inline-block mb-2 text-[10px] font-black bg-red-50 text-red-600 border border-red-100 rounded-md px-2 py-1">Divergência: ${diff > 0 ? '+' : ''}${diff}</span>`;
                 
                 return `
                     <div onclick="openAudit('${store.id}')" class="bg-white p-5 rounded-[28px] border border-slate-200 card-shadow active-scale cursor-pointer group transition-all">
@@ -428,7 +461,7 @@
                                 </span>
                             </div>
                         </div>
-                        <h3 class="font-black text-slate-800 text-lg leading-tight mb-4 group-hover:text-indigo-600 transition-colors uppercase">${escapeHtml(store.name)}</h3>
+                        ${divBadge}<h3 class="font-black text-slate-800 text-lg leading-tight mb-4 group-hover:text-indigo-600 transition-colors uppercase">${escapeHtml(store.name)}</h3>
                         <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-50">
                             <div>
                                 <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Responsável</p>
@@ -444,14 +477,27 @@
             }).join('');
         }
 
-        function filterStores() {
-            const term = document.getElementById('searchInput').value.toLowerCase();
-            const filtered = stores.filter(s => 
-                s.name.toLowerCase().includes(term) || 
-                s.colab.toLowerCase().includes(term) ||
-                s.id.toLowerCase().includes(term)
-            );
-            renderStores(filtered);
+        let statusFilter = 'all';
+        function getFiltered() {
+            const term = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            return stores.filter(s => {
+                const a = audits[s.id];
+                const done = a && a.status === 'Resolvido';
+                const div = done && a.totalCKO !== a.retailQty;
+                if (statusFilter === 'pend' && done) return false;
+                if (statusFilter === 'ok' && !(done && !div)) return false;
+                if (statusFilter === 'div' && !div) return false;
+                return !term || [s.name, s.colab, s.id, s.setor, s.canal].join(' ').toLowerCase().includes(term);
+            });
+        }
+        function filterStores() { renderStores(); }
+        function setStatus(f) { statusFilter = f; updateStats(); renderStores(); }
+        function updateExtras(total, done, div) {
+            const pct = total ? Math.round(done / total * 100) : 0;
+            document.getElementById('progressText').textContent = `${done}/${total} · ${pct}%`;
+            document.getElementById('progressBar').style.width = pct + '%';
+            const items = [['all','Todas',total],['pend','Aguardando',total - done],['ok','Conferidas',done - div],['div','Divergentes',div]];
+            document.getElementById('statusChips').innerHTML = items.map(([k,l,n]) => `<button onclick="setStatus('${k}')" class="chip active-scale px-4 py-2 rounded-full text-xs font-black border ${statusFilter === k ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-500 border-slate-200'}">${l} · ${n}</button>`).join('');
         }
 
         function openAudit(id) {
@@ -510,6 +556,7 @@
             document.getElementById('statPendente').innerText = pendentes;
             document.getElementById('statResolvido').innerText = resolvidos;
             document.getElementById('statRegistros').innerText = divergencias;
+            updateExtras(total, resolvidos, divergencias);
         }
 
         function toggleModal(id) {
@@ -556,41 +603,89 @@
             return rows;
         }
 
+        const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+
+        function loadXlsxLib() {
+            return new Promise((res, rej) => {
+                if (window.XLSX) return res();
+                const s = document.createElement('script');
+                s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+                s.onload = res;
+                s.onerror = () => rej(new Error('Sem internet para ler Excel. Salve como CSV ou cole o texto.'));
+                document.head.appendChild(s);
+            });
+        }
+
+        function importTeamText(text, sourceName) {
+            text = text.replace(/^\uFEFF/, '');
+            const firstLine = text.split(/\r?\n/, 1)[0] || '';
+            const delimiter = firstLine.includes('\t') ? '\t' : (firstLine.includes(';') ? ';' : ',');
+            const rows = parseDelimited(text, delimiter);
+            if (rows.length < 2) throw new Error('Não encontrei linhas de colaboradores.');
+            const headers = rows[0].map(norm);
+            const find = (...keys) => headers.findIndex(h => keys.some(k => h.startsWith(k)));
+            const idx = { setor: headers.indexOf('SETOR'), id: headers.indexOf('ID SETOR'), nome: find('NOME'), data: find('DATA DE CONTRAT', 'DATA CONTRAT'), cidade: find('CIDADE'), login: find('USUARIO LOGIN', 'LOGIN'), lojas: find('QTDE LOJAS') };
+            const miss = ['setor', 'nome', 'cidade'].filter(k => idx[k] < 0);
+            if (miss.length) throw new Error('Colunas ausentes: ' + miss.join(', '));
+            const get = (r, i) => i < 0 ? '' : (r[i] || '').trim();
+            const parsed = rows.slice(1).map(r => ({
+                setor: get(r, idx.setor), colaboradorId: get(r, idx.id), nome: get(r, idx.nome),
+                contratacao: get(r, idx.data), cidade: get(r, idx.cidade), login: get(r, idx.login),
+                lojas: Math.max(0, parseInt(get(r, idx.lojas), 10) || 0)
+            })).filter(p => p.nome);
+            if (!parsed.length) throw new Error('Nenhum colaborador válido foi encontrado.');
+            team = parsed;
+            teamSourceName = sourceName;
+            localStorage.setItem('aud_team_v1', JSON.stringify(team));
+            localStorage.setItem('aud_team_source_v1', teamSourceName);
+            renderTeam();
+            showToast(`Cadastro importado: ${team.length} colaboradores.`);
+        }
+
         async function importTeamFile(event) {
             const file = event.target.files?.[0];
             if (!file) return;
             try {
-                const text = (await file.text()).replace(/^\uFEFF/, '');
-                const firstLine = text.split(/\r?\n/, 1)[0] || '';
-                const delimiter = firstLine.includes('\t') ? '\t' : (firstLine.includes(';') ? ';' : ',');
-                const rows = parseDelimited(text, delimiter);
-                if (rows.length < 2) throw new Error('O arquivo não contém linhas de colaboradores.');
-                const headers = rows[0].map(x => x.trim().toLocaleUpperCase('pt-BR'));
-                const required = ['SETOR', 'ID SETOR', 'NOME DO COLABORADOR', 'DATA DE CONTRATACAO', 'CIDADE', 'USUÁRIO LOGIN RETAIL X', 'QTDE LOJAS ATENDIDAS POR PROMOTOR'];
-                const missing = required.filter(h => !headers.includes(h));
-                if (missing.length) throw new Error(`Colunas ausentes: ${missing.join(', ')}`);
-                const idx = Object.fromEntries(required.map(h => [h, headers.indexOf(h)]));
-                const parsed = rows.slice(1).map(r => ({
-                    setor: (r[idx['SETOR']] || '').trim(),
-                    colaboradorId: (r[idx['ID SETOR']] || '').trim(),
-                    nome: (r[idx['NOME DO COLABORADOR']] || '').trim(),
-                    contratacao: (r[idx['DATA DE CONTRATACAO']] || '').trim(),
-                    cidade: (r[idx['CIDADE']] || '').trim(),
-                    login: (r[idx['USUÁRIO LOGIN RETAIL X']] || '').trim(),
-                    lojas: Math.max(0, parseInt((r[idx['QTDE LOJAS ATENDIDAS POR PROMOTOR']] || '0').trim(), 10) || 0)
-                })).filter(person => person.nome);
-                if (!parsed.length) throw new Error('Nenhum colaborador válido foi encontrado.');
-                team = parsed;
-                teamSourceName = file.name;
-                localStorage.setItem('aud_team_v1', JSON.stringify(team));
-                localStorage.setItem('aud_team_source_v1', teamSourceName);
-                renderTeam();
-                showToast(`Cadastro importado: ${team.length} colaboradores neste navegador.`);
+                let text;
+                if (/\.xlsx?$/i.test(file.name)) {
+                    await loadXlsxLib();
+                    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+                    text = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], { FS: '\t', blankrows: false });
+                } else text = await file.text();
+                importTeamText(text, file.name);
             } catch (error) {
                 alert(`Não foi possível importar o cadastro. ${error.message || ''}`);
-            } finally {
-                event.target.value = '';
-            }
+            } finally { event.target.value = ''; }
+        }
+
+        function importTeamPaste() {
+            const box = document.getElementById('teamPaste');
+            try { importTeamText(box.value, 'Colado do Excel'); box.value = ''; }
+            catch (error) { alert(`Não foi possível importar. ${error.message || ''}`); }
+        }
+
+        function teamBySetor() {
+            const m = {};
+            team.forEach(p => { const k = norm(p.setor); if (k && !m[k]) m[k] = p; });
+            return m;
+        }
+
+        function syncResponsaveis() {
+            if (!team.length) return showToast('Importe o cadastro antes de sincronizar.');
+            const by = teamBySetor();
+            const changes = stores.filter(s => by[norm(s.setor)] && norm(by[norm(s.setor)].nome) !== norm(s.colab)).length;
+            if (!changes) return showToast('Responsáveis já estão atualizados.');
+            if (!confirm(`${changes} loja(s) passarão a usar o responsável do cadastro (pelo setor). Auditorias já salvas não mudam. Continuar?`)) return;
+            stores = stores.map(s => by[norm(s.setor)] ? { ...s, colab: by[norm(s.setor)].nome } : s);
+            saveData(); renderStores(); renderTeam();
+            showToast(`${changes} loja(s) atualizada(s).`);
+        }
+
+        function isNewHire(d) {
+            const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d || '');
+            if (!m) return false;
+            const days = (Date.now() - new Date(+m[3], +m[2] - 1, +m[1])) / 864e5;
+            return days >= 0 && days <= 90;
         }
 
         function toggleTeamLogins() {
@@ -611,36 +706,67 @@
         function renderTeam() {
             const body = document.getElementById('teamRows');
             if (!body) return;
-            const totalAssigned = team.reduce((sum, person) => sum + (Number(person.lojas) || 0), 0);
+            const totalAssigned = team.reduce((sum, p) => sum + (Number(p.lojas) || 0), 0);
             const sectors = new Set(team.map(p => p.setor).filter(Boolean));
-            const cities = [...new Set(team.map(p => p.cidade).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'pt-BR'));
+            const cities = [...new Set(team.map(p => p.cidade).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
             document.getElementById('teamTotal').textContent = team.length;
             document.getElementById('teamSectors').textContent = sectors.size;
             document.getElementById('teamCities').textContent = cities.length;
             document.getElementById('teamStores').textContent = totalAssigned;
             document.getElementById('teamSource').textContent = team.length ? `${teamSourceName ? `Arquivo: ${teamSourceName} · ` : ''}${team.length} registros salvos neste navegador.` : 'Nenhum cadastro importado ainda.';
+
+            const teamSet = new Set(team.map(p => norm(p.setor)));
+            const orphan = [...new Set(stores.map(s => s.setor).filter(x => team.length && !teamSet.has(norm(x))))];
+            const alertBox = document.getElementById('teamAlerts');
+            alertBox.classList.toggle('hidden', !orphan.length);
+            alertBox.textContent = orphan.length ? `⚠️ ${orphan.length} setor(es) da lista de lojas não constam no cadastro: ${orphan.join(', ')}` : '';
+
             const citySelect = document.getElementById('teamCityFilter');
             const priorCity = citySelect.value;
-            citySelect.innerHTML = '<option value="">Todas as cidades</option>' + cities.map(city => `<option value="${escapeHtml(city)}">${escapeHtml(city)}</option>`).join('');
+            citySelect.innerHTML = '<option value="">Todas as cidades</option>' + cities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
             if (cities.includes(priorCity)) citySelect.value = priorCity;
             const term = (document.getElementById('teamSearch').value || '').trim().toLocaleLowerCase('pt-BR');
             const cityFilter = citySelect.value;
             const shown = team.filter(p => {
-                const haystack = [p.nome, p.setor, p.cidade, p.colaboradorId].join(' ').toLocaleLowerCase('pt-BR');
-                return (!term || haystack.includes(term)) && (!cityFilter || p.cidade === cityFilter);
-            }).sort((a,b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-            document.getElementById('teamEmpty').classList.toggle('hidden', shown.length > 0);
-            body.innerHTML = shown.map(p => `<tr class="hover:bg-slate-50">
+                const hay = [p.nome, p.setor, p.cidade, p.colaboradorId].join(' ').toLocaleLowerCase('pt-BR');
+                return (!term || hay.includes(term)) && (!cityFilter || p.cidade === cityFilter);
+            }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+            const info = p => {
+                const mine = stores.filter(s => norm(s.setor) === norm(p.setor));
+                const done = mine.filter(s => audits[s.id]?.status === 'Resolvido').length;
+                return { n: mine.length, done, mismatch: mine.length > 0 && mine.length !== (Number(p.lojas) || 0) };
+            };
+            const tag = p => isNewHire(p.contratacao) ? ' <span class="text-[9px] font-black bg-emerald-100 text-emerald-700 rounded px-1.5 py-0.5 align-middle">NOVO</span>' : '';
+            const empty = document.getElementById('teamEmpty');
+            empty.classList.toggle('hidden', shown.length > 0);
+            empty.textContent = team.length && !shown.length ? 'Nenhum colaborador encontrado com esses filtros.' : 'Importe sua planilha para carregar o cadastro.';
+
+            body.innerHTML = shown.map(p => { const i = info(p); return `<tr class="hover:bg-slate-50">
                 <td class="px-4 py-3 font-bold text-indigo-700">${escapeHtml(p.setor)}</td>
-                <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(p.nome)}</td>
+                <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(p.nome)}${tag(p)}</td>
                 <td class="px-4 py-3 font-mono text-xs text-slate-500">${escapeHtml(p.colaboradorId)}</td>
                 <td class="px-4 py-3 text-slate-600">${escapeHtml(p.cidade)}</td>
                 <td class="px-4 py-3 text-slate-600">${escapeHtml(p.contratacao)}</td>
                 <td class="px-4 py-3 font-black text-slate-800">${Number(p.lojas) || 0}</td>
+                <td class="px-4 py-3 font-black ${i.mismatch ? 'text-amber-600' : 'text-slate-800'}">${i.n}</td>
+                <td class="px-4 py-3 font-black text-emerald-600">${i.done}</td>
                 <td class="px-4 py-3 font-mono text-xs text-slate-500">${maskLogin(p.login)}</td>
-            </tr>`).join('');
-            if (team.length && shown.length === 0) document.getElementById('teamEmpty').textContent = 'Nenhum colaborador encontrado com esses filtros.';
-            else document.getElementById('teamEmpty').textContent = 'Importe seu arquivo para carregar o cadastro nesta sessão.';
+            </tr>`; }).join('');
+
+            document.getElementById('teamCards').innerHTML = shown.map(p => { const i = info(p); return `<div class="p-4 space-y-2">
+                <div class="flex justify-between items-start gap-2">
+                    <div class="min-w-0"><p class="font-black text-slate-800 text-sm leading-tight">${escapeHtml(p.nome)}${tag(p)}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.cidade)}${p.contratacao ? ' · desde ' + escapeHtml(p.contratacao) : ''}</p></div>
+                    <span class="shrink-0 text-[10px] font-black bg-indigo-50 text-indigo-700 rounded-md px-2 py-1">${escapeHtml(p.setor)}</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-slate-50 rounded-xl py-2"><p class="text-[9px] uppercase font-black text-slate-400">Lojas</p><p class="font-black text-slate-800">${Number(p.lojas) || 0}</p></div>
+                    <div class="bg-slate-50 rounded-xl py-2"><p class="text-[9px] uppercase font-black text-slate-400">Na lista</p><p class="font-black ${i.mismatch ? 'text-amber-600' : 'text-slate-800'}">${i.n}</p></div>
+                    <div class="bg-slate-50 rounded-xl py-2"><p class="text-[9px] uppercase font-black text-slate-400">Auditadas</p><p class="font-black text-emerald-600">${i.done}</p></div>
+                </div>
+                <p class="font-mono text-[11px] text-slate-400 truncate">${maskLogin(p.login)}</p>
+            </div>`; }).join('');
             lucide.createIcons();
         }
 
