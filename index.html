@@ -71,6 +71,13 @@
                 <button onclick="confirmReset()" class="active-scale flex-1 md:flex-none bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white p-3 rounded-xl transition-all font-bold text-xs border border-red-500/20 flex items-center justify-center gap-2">
                     <i data-lucide="trash-2" class="w-4 h-4"></i> Resetar
                 </button>
+                <button onclick="exportBackup()" class="active-scale flex-1 md:flex-none bg-slate-700 hover:bg-slate-600 p-3 rounded-xl flex items-center justify-center gap-2 transition-all font-bold text-xs text-white" title="Baixar backup de auditorias e equipe">
+                    <i data-lucide="download" class="w-4 h-4"></i> Backup
+                </button>
+                <label for="restoreInput" class="active-scale flex-1 md:flex-none bg-slate-700 hover:bg-slate-600 p-3 rounded-xl flex items-center justify-center gap-2 transition-all font-bold text-xs text-white cursor-pointer" title="Restaurar backup JSON">
+                    <i data-lucide="upload" class="w-4 h-4"></i> Restaurar
+                </label>
+                <input id="restoreInput" type="file" accept="application/json,.json" class="hidden" onchange="restoreBackup(event)">
                 <button onclick="exportToExcel()" class="active-scale flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 p-3 rounded-xl flex items-center justify-center gap-2 transition-all font-bold text-xs text-white">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar CSV
                 </button>
@@ -78,8 +85,15 @@
         </div>
     </header>
 
+    <nav class="max-w-5xl mx-auto px-4 pt-4" aria-label="Seções da ferramenta">
+        <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 card-shadow">
+            <button id="tabAudit" onclick="switchTab('audit')" class="rounded-xl px-4 py-3 text-sm font-black bg-slate-900 text-white" aria-selected="true"><i data-lucide="clipboard-check" class="w-4 h-4 inline mr-1"></i> Auditoria de lojas</button>
+            <button id="tabTeam" onclick="switchTab('team')" class="rounded-xl px-4 py-3 text-sm font-black text-slate-500 hover:bg-slate-100" aria-selected="false"><i data-lucide="users" class="w-4 h-4 inline mr-1"></i> Equipe / Promotores</button>
+        </div>
+    </nav>
+
     <main class="max-w-5xl mx-auto p-4 space-y-6">
-        
+        <section id="auditSection" class="space-y-6">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow">
                 <div class="flex items-center justify-between mb-1">
@@ -119,6 +133,52 @@
         </div>
 
         <div id="storeList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <section id="teamSection" class="hidden space-y-5" aria-label="Equipe e promotores">
+            <div class="bg-indigo-950 text-white rounded-3xl p-5 md:p-6 shadow-lg">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-black uppercase tracking-widest text-indigo-300">Cadastro operacional</p>
+                        <h2 class="text-2xl font-black mt-1">Equipe / Promotores</h2>
+                        <p class="text-sm text-indigo-100/80 mt-2 max-w-2xl">Importe o arquivo TXT/CSV/TSV para consultar setor, cidade, data de contratação e lojas atendidas. O cadastro é salvo somente neste navegador; não é enviado a um servidor.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <label for="teamFile" class="active-scale inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 px-4 py-3 text-sm font-black cursor-pointer"><i data-lucide="file-up" class="w-4 h-4"></i> Importar cadastro</label>
+                        <input id="teamFile" type="file" accept=".txt,.tsv,.csv,text/plain,text/csv" class="hidden" onchange="importTeamFile(event)">
+                        <button onclick="exportTeamCsv()" class="active-scale inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-3 text-sm font-black"><i data-lucide="file-down" class="w-4 h-4"></i> Exportar equipe</button>
+                    </div>
+                </div>
+                <p id="teamSource" class="text-xs text-indigo-200 mt-3">Nenhum cadastro importado ainda.</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow"><p class="text-[10px] text-slate-500 uppercase font-black">Colaboradores</p><p id="teamTotal" class="text-2xl font-black text-slate-800 mt-1">0</p></div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow"><p class="text-[10px] text-indigo-500 uppercase font-black">Setores</p><p id="teamSectors" class="text-2xl font-black text-indigo-600 mt-1">0</p></div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow"><p class="text-[10px] text-emerald-500 uppercase font-black">Cidades</p><p id="teamCities" class="text-2xl font-black text-emerald-600 mt-1">0</p></div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow"><p class="text-[10px] text-amber-500 uppercase font-black">Lojas atendidas</p><p id="teamStores" class="text-2xl font-black text-amber-600 mt-1">0</p></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-[1fr_220px] gap-3">
+                <div class="relative"><i data-lucide="search" class="absolute left-4 top-4 text-slate-400 w-5 h-5"></i><input id="teamSearch" type="text" placeholder="Buscar nome, setor, cidade ou ID..." class="w-full pl-12 pr-4 py-4 rounded-2xl border-none card-shadow outline-none text-slate-700 font-medium" oninput="renderTeam()"></div>
+                <select id="teamCityFilter" class="w-full px-4 py-3 rounded-2xl border-none card-shadow text-slate-700 font-semibold" onchange="renderTeam()"><option value="">Todas as cidades</option></select>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 card-shadow overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
+                    <div><h3 class="font-black text-slate-800">Cadastro de colaboradores</h3><p class="text-xs text-slate-500 mt-1">Logins Retail X ocultos por padrão.</p></div>
+                    <button id="toggleLogins" onclick="toggleTeamLogins()" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl px-3 py-2"><i data-lucide="eye" class="w-4 h-4 inline mr-1"></i> Revelar logins</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm min-w-[920px]">
+                        <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Setor</th><th class="px-4 py-3">Colaborador</th><th class="px-4 py-3">ID</th><th class="px-4 py-3">Cidade</th><th class="px-4 py-3">Contratação</th><th class="px-4 py-3">Lojas</th><th class="px-4 py-3">Login Retail X</th></tr></thead>
+                        <tbody id="teamRows" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+                <div id="teamEmpty" class="hidden p-10 text-center text-slate-400 font-semibold">Importe seu arquivo para carregar o cadastro nesta sessão.</div>
+            </div>
+            <p class="text-xs text-slate-400 px-1">Privacidade: os dados ficam no armazenamento local deste navegador e podem ser lidos por quem tiver acesso a este dispositivo. Faça backup apenas em local autorizado. Os logins não aparecem até você escolher “Revelar logins”.</p>
+        </section>
     </main>
 
     <div id="auditModal" class="fixed inset-0 bg-slate-900/60 hidden z-[60] flex items-end md:items-center justify-center backdrop-blur-sm">
@@ -295,12 +355,16 @@
 
         let stores = [];
         let audits = {};
+        let team = [];
+        let teamSourceName = '';
+        let showTeamLogins = false;
 
         // Inicialização
         window.onload = () => {
             loadData();
             updateStats();
             renderStores();
+            renderTeam();
             lucide.createIcons();
             document.getElementById('requestDate').valueAsDate = new Date();
             
@@ -313,8 +377,12 @@
         function loadData() {
             const s = localStorage.getItem('aud_stores_final');
             const a = localStorage.getItem('aud_data_final');
+            const t = localStorage.getItem('aud_team_v1');
+            const source = localStorage.getItem('aud_team_source_v1');
             stores = s ? JSON.parse(s) : officialStores;
             audits = a ? JSON.parse(a) : {};
+            team = t ? JSON.parse(t) : [];
+            teamSourceName = source || '';
         }
 
         function saveData() {
@@ -330,6 +398,10 @@
             const total = reg + pf + self;
             document.getElementById('displayTotalCKO').innerText = total;
             return total;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
         }
 
         function renderStores(filtered = null) {
@@ -348,7 +420,7 @@
                 return `
                     <div onclick="openAudit('${store.id}')" class="bg-white p-5 rounded-[28px] border border-slate-200 card-shadow active-scale cursor-pointer group transition-all">
                         <div class="flex justify-between items-start mb-4">
-                            <span class="text-[9px] font-black bg-slate-100 text-slate-500 px-2 py-1 rounded-md uppercase tracking-tighter">${store.id}</span>
+                            <span class="text-[9px] font-black bg-slate-100 text-slate-500 px-2 py-1 rounded-md uppercase tracking-tighter">${escapeHtml(store.id)}</span>
                             <div class="flex items-center gap-1.5">
                                 <div class="w-2 h-2 rounded-full ${isPendente ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}"></div>
                                 <span class="text-[10px] font-black uppercase ${isPendente ? 'text-amber-600' : 'text-emerald-600'}">
@@ -356,15 +428,15 @@
                                 </span>
                             </div>
                         </div>
-                        <h3 class="font-black text-slate-800 text-lg leading-tight mb-4 group-hover:text-indigo-600 transition-colors uppercase">${store.name}</h3>
+                        <h3 class="font-black text-slate-800 text-lg leading-tight mb-4 group-hover:text-indigo-600 transition-colors uppercase">${escapeHtml(store.name)}</h3>
                         <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-50">
                             <div>
                                 <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Responsável</p>
-                                <p class="text-[11px] font-bold text-slate-600 uppercase truncate">${store.colab}</p>
+                                <p class="text-[11px] font-bold text-slate-600 uppercase truncate">${escapeHtml(store.colab)}</p>
                             </div>
                             <div>
                                 <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Canal / Setor</p>
-                                <p class="text-[11px] font-bold text-slate-600 uppercase">${store.canal} | ${store.setor}</p>
+                                <p class="text-[11px] font-bold text-slate-600 uppercase">${escapeHtml(store.canal)} | ${escapeHtml(store.setor)}</p>
                             </div>
                         </div>
                     </div>
@@ -432,7 +504,7 @@
             const total = stores.length;
             const resolvidos = Object.values(audits).filter(a => a.status === 'Resolvido').length;
             const pendentes = total - resolvidos;
-            const divergencias = Object.values(audits).filter(a => a.totalCKO !== a.retailQty).length;
+            const divergencias = Object.values(audits).filter(a => a.status === 'Resolvido' && a.totalCKO !== a.retailQty).length;
 
             document.getElementById('statTotal').innerText = total;
             document.getElementById('statPendente').innerText = pendentes;
@@ -450,15 +522,184 @@
             }
         }
 
+
+        function switchTab(tab) {
+            const audit = tab === 'audit';
+            document.getElementById('auditSection').classList.toggle('hidden', !audit);
+            document.getElementById('teamSection').classList.toggle('hidden', audit);
+            document.getElementById('tabAudit').className = `rounded-xl px-4 py-3 text-sm font-black ${audit ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100'}`;
+            document.getElementById('tabTeam').className = `rounded-xl px-4 py-3 text-sm font-black ${!audit ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100'}`;
+            document.getElementById('tabAudit').setAttribute('aria-selected', String(audit));
+            document.getElementById('tabTeam').setAttribute('aria-selected', String(!audit));
+            if (!audit) renderTeam();
+        }
+
+        function parseDelimited(text, delimiter) {
+            const rows = [];
+            let row = [], value = '', quoted = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (c === '"') {
+                    if (quoted && text[i + 1] === '"') { value += '"'; i++; }
+                    else quoted = !quoted;
+                } else if (c === delimiter && !quoted) {
+                    row.push(value); value = '';
+                } else if ((c === '\n' || c === '\r') && !quoted) {
+                    if (c === '\r' && text[i + 1] === '\n') i++;
+                    row.push(value); value = '';
+                    if (row.some(cell => cell.trim() !== '')) rows.push(row);
+                    row = [];
+                } else value += c;
+            }
+            row.push(value);
+            if (row.some(cell => cell.trim() !== '')) rows.push(row);
+            return rows;
+        }
+
+        async function importTeamFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const text = (await file.text()).replace(/^\uFEFF/, '');
+                const firstLine = text.split(/\r?\n/, 1)[0] || '';
+                const delimiter = firstLine.includes('\t') ? '\t' : (firstLine.includes(';') ? ';' : ',');
+                const rows = parseDelimited(text, delimiter);
+                if (rows.length < 2) throw new Error('O arquivo não contém linhas de colaboradores.');
+                const headers = rows[0].map(x => x.trim().toLocaleUpperCase('pt-BR'));
+                const required = ['SETOR', 'ID SETOR', 'NOME DO COLABORADOR', 'DATA DE CONTRATACAO', 'CIDADE', 'USUÁRIO LOGIN RETAIL X', 'QTDE LOJAS ATENDIDAS POR PROMOTOR'];
+                const missing = required.filter(h => !headers.includes(h));
+                if (missing.length) throw new Error(`Colunas ausentes: ${missing.join(', ')}`);
+                const idx = Object.fromEntries(required.map(h => [h, headers.indexOf(h)]));
+                const parsed = rows.slice(1).map(r => ({
+                    setor: (r[idx['SETOR']] || '').trim(),
+                    colaboradorId: (r[idx['ID SETOR']] || '').trim(),
+                    nome: (r[idx['NOME DO COLABORADOR']] || '').trim(),
+                    contratacao: (r[idx['DATA DE CONTRATACAO']] || '').trim(),
+                    cidade: (r[idx['CIDADE']] || '').trim(),
+                    login: (r[idx['USUÁRIO LOGIN RETAIL X']] || '').trim(),
+                    lojas: Math.max(0, parseInt((r[idx['QTDE LOJAS ATENDIDAS POR PROMOTOR']] || '0').trim(), 10) || 0)
+                })).filter(person => person.nome);
+                if (!parsed.length) throw new Error('Nenhum colaborador válido foi encontrado.');
+                team = parsed;
+                teamSourceName = file.name;
+                localStorage.setItem('aud_team_v1', JSON.stringify(team));
+                localStorage.setItem('aud_team_source_v1', teamSourceName);
+                renderTeam();
+                showToast(`Cadastro importado: ${team.length} colaboradores neste navegador.`);
+            } catch (error) {
+                alert(`Não foi possível importar o cadastro. ${error.message || ''}`);
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function toggleTeamLogins() {
+            showTeamLogins = !showTeamLogins;
+            const button = document.getElementById('toggleLogins');
+            button.innerHTML = `<i data-lucide="${showTeamLogins ? 'eye-off' : 'eye'}" class="w-4 h-4 inline mr-1"></i> ${showTeamLogins ? 'Ocultar logins' : 'Revelar logins'}`;
+            lucide.createIcons();
+            renderTeam();
+        }
+
+        function maskLogin(login) {
+            if (!login) return '—';
+            if (showTeamLogins) return escapeHtml(login);
+            const at = login.indexOf('@');
+            return escapeHtml(at > 2 ? login.slice(0, 2) + '•••' + login.slice(at) : '••••••');
+        }
+
+        function renderTeam() {
+            const body = document.getElementById('teamRows');
+            if (!body) return;
+            const totalAssigned = team.reduce((sum, person) => sum + (Number(person.lojas) || 0), 0);
+            const sectors = new Set(team.map(p => p.setor).filter(Boolean));
+            const cities = [...new Set(team.map(p => p.cidade).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'pt-BR'));
+            document.getElementById('teamTotal').textContent = team.length;
+            document.getElementById('teamSectors').textContent = sectors.size;
+            document.getElementById('teamCities').textContent = cities.length;
+            document.getElementById('teamStores').textContent = totalAssigned;
+            document.getElementById('teamSource').textContent = team.length ? `${teamSourceName ? `Arquivo: ${teamSourceName} · ` : ''}${team.length} registros salvos neste navegador.` : 'Nenhum cadastro importado ainda.';
+            const citySelect = document.getElementById('teamCityFilter');
+            const priorCity = citySelect.value;
+            citySelect.innerHTML = '<option value="">Todas as cidades</option>' + cities.map(city => `<option value="${escapeHtml(city)}">${escapeHtml(city)}</option>`).join('');
+            if (cities.includes(priorCity)) citySelect.value = priorCity;
+            const term = (document.getElementById('teamSearch').value || '').trim().toLocaleLowerCase('pt-BR');
+            const cityFilter = citySelect.value;
+            const shown = team.filter(p => {
+                const haystack = [p.nome, p.setor, p.cidade, p.colaboradorId].join(' ').toLocaleLowerCase('pt-BR');
+                return (!term || haystack.includes(term)) && (!cityFilter || p.cidade === cityFilter);
+            }).sort((a,b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+            document.getElementById('teamEmpty').classList.toggle('hidden', shown.length > 0);
+            body.innerHTML = shown.map(p => `<tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-bold text-indigo-700">${escapeHtml(p.setor)}</td>
+                <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(p.nome)}</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-500">${escapeHtml(p.colaboradorId)}</td>
+                <td class="px-4 py-3 text-slate-600">${escapeHtml(p.cidade)}</td>
+                <td class="px-4 py-3 text-slate-600">${escapeHtml(p.contratacao)}</td>
+                <td class="px-4 py-3 font-black text-slate-800">${Number(p.lojas) || 0}</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-500">${maskLogin(p.login)}</td>
+            </tr>`).join('');
+            if (team.length && shown.length === 0) document.getElementById('teamEmpty').textContent = 'Nenhum colaborador encontrado com esses filtros.';
+            else document.getElementById('teamEmpty').textContent = 'Importe seu arquivo para carregar o cadastro nesta sessão.';
+            lucide.createIcons();
+        }
+
+        function csvCell(value) {
+            return `"${String(value ?? '').replace(/"/g, '""')}"`;
+        }
+
+        function exportTeamCsv() {
+            if (!team.length) return showToast('Importe um cadastro antes de exportar a equipe.');
+            if (!confirm('O CSV conterá nomes, IDs e logins Retail X. Salve e compartilhe apenas em local autorizado. Continuar?')) return;
+            const header = ['Setor','ID do colaborador','Nome do colaborador','Data de contratação','Cidade','Login Retail X','Lojas atendidas'];
+            const lines = [header, ...team.map(p => [p.setor,p.colaboradorId,p.nome,p.contratacao,p.cidade,p.login,p.lojas])].map(row => row.map(csvCell).join(';')).join('\r\n');
+            downloadBlob('\ufeff' + lines, `Equipe_CKO_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
+        }
+
+        function downloadBlob(content, filename, mime) {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([content], {type: mime}));
+            link.download = filename;
+            document.body.appendChild(link); link.click(); link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        }
+
+        function exportBackup() {
+            if (team.length && !confirm('O backup inclui dados pessoais e logins Retail X do cadastro local. Guarde e compartilhe somente em local autorizado. Deseja continuar?')) return;
+            const backup = { version: 1, createdAt: new Date().toISOString(), stores, audits, team, teamSourceName };
+            downloadBlob(JSON.stringify(backup, null, 2), `Backup_Auditoria_CKO_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+            showToast('Backup baixado. Guarde-o em local autorizado.');
+        }
+
+        async function restoreBackup(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const backup = JSON.parse(await file.text());
+                if (!backup || !Array.isArray(backup.stores) || typeof backup.audits !== 'object' || backup.audits === null || !Array.isArray(backup.team)) throw new Error('Formato de backup incompatível.');
+                if (!confirm('A restauração substituirá as auditorias e o cadastro da equipe salvos neste navegador. Deseja continuar?')) return;
+                stores = backup.stores; audits = backup.audits; team = backup.team; teamSourceName = backup.teamSourceName || 'Backup restaurado';
+                localStorage.setItem('aud_stores_final', JSON.stringify(stores));
+                localStorage.setItem('aud_data_final', JSON.stringify(audits));
+                localStorage.setItem('aud_team_v1', JSON.stringify(team));
+                localStorage.setItem('aud_team_source_v1', teamSourceName);
+                updateStats(); renderStores(); renderTeam();
+                showToast('Backup restaurado com sucesso.');
+            } catch (error) {
+                alert(`Não foi possível restaurar o backup. ${error.message || ''}`);
+            } finally { event.target.value = ''; }
+        }
+
         function confirmReset() {
             toggleModal('resetModal');
         }
 
         function executeReset() {
-            localStorage.clear();
+            ['aud_stores_final', 'aud_data_final', 'aud_team_v1', 'aud_team_source_v1'].forEach(key => localStorage.removeItem(key));
             loadData();
             updateStats();
             renderStores();
+            renderTeam();
             toggleModal('resetModal');
             showToast('🗑️ Base de dados limpa!');
         }
@@ -490,17 +731,11 @@
                     s.id, s.name, s.canal, s.setor, a.colab || s.colab,
                     a.ckoRegular || 0, a.ckoPapafila || 0, a.ckoSelf || 0, a.ckoCnpj || 0,
                     a.ckoCorreto || 'Sim', a.totalCKO || 0, a.retailQty || 0, div, a.status || 'Pendente', a.date || ''
-                ].join(';') + '\n';
+                ].map(csvCell).join(';') + '\n';
             });
 
             // Código de download corrigido e completado
-            const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
-            link.download = `Auditoria_CKO_${new Date().toISOString().split('T')[0]}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            downloadBlob("\ufeff" + csv, `Auditoria_CKO_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8;');
         }
     </script>
 </body>

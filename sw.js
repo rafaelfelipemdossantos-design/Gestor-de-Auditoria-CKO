@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cko-v2';
+const CACHE_NAME = 'cko-v3';
 const assets = [
   './',
   './index.html',
@@ -47,4 +47,3 @@ self.addEventListener('fetch', event => {
     })
   );
 });
-
