@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cko-v4';
+const CACHE_NAME = 'cko-v5';
 const CORE = ['./', './index.html', './manifest.json', './logo.png'];
 const EXTERNAL = [
   'https://cdn.tailwindcss.com',

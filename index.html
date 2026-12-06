@@ -3,7 +3,7 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,13 +18,28 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: #f1f5f9; 
+        html {
+            min-height: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+        body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            height: auto !important;
+            margin: 0;
+            overflow: visible !important;
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
             -webkit-tap-highlight-color: transparent;
-            user-select: none;
-            -webkit-user-select: none;
-            overscroll-behavior-y: contain;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: auto;
+            touch-action: pan-y pinch-zoom;
+            padding-bottom: calc(5rem + env(safe-area-inset-bottom)) !important;
         }
         .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
         input:focus, select:focus { outline: 2px solid #4f46e5; outline-offset: 1px; }
@@ -41,24 +56,32 @@
             font-size: 16px !important;
         }
 
-        /* Melhorias no Modal para Mobile */
+        /* Rolagem independente e segura dentro do modal em telas pequenas */
+        [aria-modal="true"] { overscroll-behavior: contain; touch-action: pan-y; }
         #auditModal > div {
             padding-bottom: max(2rem, env(safe-area-inset-bottom));
+            max-height: min(92dvh, 48rem) !important;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
         }
 
         .active-scale:active {
             transform: scale(0.98);
             transition: transform 0.1s;
         }
-    html,body{max-width:100%;overflow-x:hidden}
-        body{min-height:100dvh;padding-bottom:calc(5rem + env(safe-area-inset-bottom))!important}
-        #auditModal > div{max-height:92dvh!important}
         input,textarea{user-select:text;-webkit-user-select:text}
         textarea{font-size:16px}
         .chip{white-space:nowrap;flex:none}
+        #statusChips{touch-action:pan-x pan-y}
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
     </style>
 </head>
 <body class="pb-20">
+    <a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-slate-900">Pular para o conteúdo principal</a>
 
     <header class="bg-slate-900 text-white px-4 sticky top-0 z-50 shadow-md">
         <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
@@ -94,7 +117,7 @@
         </div>
     </nav>
 
-    <main class="max-w-5xl mx-auto p-4 space-y-6">
+    <main id="mainContent" tabindex="-1" class="max-w-5xl mx-auto p-4 space-y-6">
         <section id="auditSection" class="space-y-6">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow">
@@ -195,7 +218,7 @@
         </section>
     </main>
 
-    <div id="auditModal" class="fixed inset-0 bg-slate-900/60 hidden z-[60] flex items-end md:items-center justify-center backdrop-blur-sm">
+    <div id="auditModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle" class="fixed inset-0 bg-slate-900/60 hidden z-[60] flex items-end md:items-center justify-center backdrop-blur-sm">
         <div class="bg-white w-full max-w-xl rounded-t-[32px] md:rounded-[32px] p-6 shadow-2xl overflow-y-auto max-h-[95vh] no-scrollbar">
             <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-6 md:hidden"></div>
             <div class="flex justify-between items-start mb-6">
@@ -203,7 +226,7 @@
                     <h2 id="modalTitle" class="text-xl font-black text-slate-800 uppercase leading-tight"></h2>
                     <p id="modalSubtitle" class="text-xs text-slate-500 font-mono mt-1"></p>
                 </div>
-                <button onclick="toggleModal('auditModal')" class="bg-slate-100 p-2 rounded-full text-slate-400 active-scale">
+                <button id="closeAuditModal" data-modal-initial-focus type="button" aria-label="Fechar auditoria" onclick="toggleModal('auditModal')" class="bg-slate-100 p-2 rounded-full text-slate-400 active-scale">
                     <i data-lucide="x"></i>
                 </button>
             </div>
@@ -283,20 +306,21 @@
         </div>
     </div>
 
-    <div id="resetModal" class="fixed inset-0 bg-slate-900/80 hidden z-[100] flex items-center justify-center p-6 backdrop-blur-md">
+    <div id="resetModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="resetModalTitle" class="fixed inset-0 bg-slate-900/80 hidden z-[100] flex items-center justify-center p-6 backdrop-blur-md">
         <div class="bg-white w-full max-w-sm rounded-[32px] p-8 text-center shadow-2xl">
             <div class="bg-red-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 text-red-600">
                 <i data-lucide="alert-octagon" class="w-10 h-10"></i>
             </div>
-            <h2 class="text-2xl font-black text-slate-800 uppercase mb-3">Limpar Base?</h2>
+            <h2 id="resetModalTitle" class="text-2xl font-black text-slate-800 uppercase mb-3">Limpar Base?</h2>
             <p class="text-slate-500 text-sm mb-8 leading-relaxed">Isso apagará todos os dados salvos permanentemente. Esta ação não pode ser desfeita.</p>
             <div class="flex flex-col gap-3">
                 <button onclick="executeReset()" class="active-scale w-full bg-red-600 text-white py-4 rounded-2xl font-black uppercase">Sim, apagar tudo</button>
-                <button onclick="toggleModal('resetModal')" class="active-scale w-full py-4 font-bold text-slate-400">Cancelar</button>
+                <button data-modal-initial-focus onclick="toggleModal('resetModal')" class="active-scale w-full py-4 font-bold text-slate-400">Cancelar</button>
             </div>
         </div>
     </div>
 
+    <button id="scrollToTop" type="button" aria-label="Voltar ao topo" title="Voltar ao topo" onclick="scrollToTop()" class="fixed right-4 bottom-4 hidden z-40 rounded-full bg-slate-900 text-white p-3 shadow-xl ring-1 ring-white/20 hover:bg-indigo-700 active-scale" style="bottom:calc(1rem + env(safe-area-inset-bottom))"><i data-lucide="arrow-up" class="w-5 h-5"></i></button>
     <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 max-w-[90vw] text-center rounded-2xl text-sm font-bold opacity-0 pointer-events-none transition-all duration-500 shadow-2xl z-[100] flex items-center gap-3"></div>
 
     <script>
@@ -380,6 +404,8 @@
             renderStores();
             renderTeam();
             lucide.createIcons();
+            updateScrollTopButton();
+            window.addEventListener('scroll', updateScrollTopButton, { passive: true });
             document.getElementById('requestDate').valueAsDate = new Date();
             
             // Registro do Service Worker para PWA
@@ -559,14 +585,52 @@
             updateExtras(total, resolvidos, divergencias);
         }
 
+        let modalReturnFocus = null;
+
         function toggleModal(id) {
             const m = document.getElementById(id);
-            m.classList.toggle('hidden');
-            if (!m.classList.contains('hidden')) {
-                document.body.style.overflow = 'hidden';
+            if (!m) return;
+            const opening = m.classList.contains('hidden');
+            m.classList.toggle('hidden', !opening);
+            m.setAttribute('aria-hidden', String(!opening));
+            if (opening) {
+                modalReturnFocus = document.activeElement;
+                const initialFocus = m.querySelector('[data-modal-initial-focus]') || m.querySelector('button, input, select, textarea, [tabindex]:not([tabindex="-1"])');
+                try { initialFocus?.focus({ preventScroll: true }); }
+                catch (_) { initialFocus?.focus(); }
             } else {
-                document.body.style.overflow = 'auto';
+                try { modalReturnFocus?.focus({ preventScroll: true }); } catch (_) {}
+                modalReturnFocus = null;
             }
+        }
+
+        document.querySelectorAll('[aria-modal="true"]').forEach(modal => modal.addEventListener('click', event => {
+            if (event.target === event.currentTarget && !event.currentTarget.classList.contains('hidden')) toggleModal(event.currentTarget.id);
+        }));
+        window.addEventListener('keydown', event => {
+            const modal = document.querySelector('[aria-modal="true"][aria-hidden="false"]');
+            if (!modal) return;
+            if (event.key === 'Escape') {
+                toggleModal(modal.id);
+                return;
+            }
+            if (event.key === 'Tab') {
+                const focusable = [...modal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+                if (!focusable.length) return;
+                const first = focusable[0], last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            }
+        });
+
+        function updateScrollTopButton() {
+            const button = document.getElementById('scrollToTop');
+            if (button) button.classList.toggle('hidden', window.scrollY < 480);
+        }
+
+        function scrollToTop() {
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
         }
 
 
@@ -579,6 +643,7 @@
             document.getElementById('tabAudit').setAttribute('aria-selected', String(audit));
             document.getElementById('tabTeam').setAttribute('aria-selected', String(!audit));
             if (!audit) renderTeam();
+            window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }
 
         function parseDelimited(text, delimiter) {
