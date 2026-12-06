@@ -1,38 +1,25 @@
-# Atualização do Gestor de Auditoria CKO
+# Auditoria CKO · Painel Operacional
 
-## O que mudou
+## O que mudou na v6
 
-- Nova aba **Equipe / Promotores**, com indicadores, pesquisa e filtro por cidade.
-- Importação local de arquivos `.txt`, `.tsv` e `.csv` com o cadastro da equipe.
-- Logins Retail X mascarados por padrão; exportar a equipe ou gerar backup pede confirmação.
-- Backup/restauração JSON para preservar auditorias e cadastro local.
-- O botão de reset limpa somente os dados desta ferramenta, sem apagar outras informações do navegador.
-- Correção na contagem de divergências e proteção/escape dos dados apresentados e exportados.
+A ferramenta agora abre em um painel operacional com quatro áreas: **Visão geral**, **Lojas e auditorias**, **Divergências** e **Equipe**. O resumo destaca o avanço da carteira, o que ainda aguarda conclusão e as lojas com diferença confirmada. No celular, a navegação fica acessível na parte inferior; no desktop, aparece em uma barra lateral.
 
-## Como carregar o cadastro
+O painel de divergências mostra cada unidade pelo seu **ID original**, nome, canal, setor, responsável, data, componentes da contagem física, total CKO, quantidade Retail X e diferença assinada. A busca e o filtro por direção do desvio ajudam a localizar rapidamente os registros. A lista pode ser exportada em CSV ou impressa.
 
-1. Abra a ferramenta e selecione **Equipe / Promotores**.
-2. Clique em **Importar cadastro** e escolha seu arquivo TXT/TSV/CSV.
-3. Use a pesquisa e o filtro por cidade. Os logins ficam mascarados até escolher **Revelar logins**.
+A regra usada é **Regular + Papa-Fila + Self CKO = total físico CKO** e **diferença = total CKO − Retail X**. CNPJ é informativo e não entra na soma. Uma diferença só aparece como confirmada quando a auditoria tem status **Resolvido** e valores disponíveis nos dois lados. Auditorias pendentes que já tenham valores divergentes aparecem separadas como prévias, sem inflar o total confirmado.
 
-O cadastro não está embutido neste repositório público. Após importar, ele fica no armazenamento local do navegador usado naquele dispositivo; não é enviado para um servidor e não sincroniza automaticamente com outros dispositivos. Faça backups e exportações somente em locais autorizados. Quem tiver acesso ao mesmo navegador/dispositivo também poderá acessar os dados locais.
+A carteira continua preservando os IDs distintos, mesmo quando duas linhas têm o mesmo nome de loja. A tela de auditoria mantém o lançamento/edição por loja. A importação local da equipe, os logins mascarados, o backup/restauração e a exportação geral continuam disponíveis.
+
+## Compatibilidade e privacidade
+
+Nenhuma chave de armazenamento foi renomeada: `aud_stores_final`, `aud_data_final`, `aud_team_v1` e `aud_team_source_v1` continuam sendo utilizadas. Assim, a atualização visual não substitui nem migra os dados já guardados no navegador. A equipe não está embutida no site público: cadastro, auditorias e backup permanecem no armazenamento local do navegador usado. Não há sincronização automática entre dispositivos.
+
+O logo original `logo.png` foi mantido sem alterações. A interface e os ícones PWA passaram a usar cópias transparentes geradas em novos arquivos. O cache offline foi atualizado para `cko-v6-operacional` e inclui a folha de estilos, a foto do banner e os novos ícones.
+
+## Recursos visuais
+
+A foto decorativa do banner foi selecionada em resultados do Unsplash e incluída como arquivo local otimizado, mantendo sua proporção original. A licença do Unsplash permite uso gratuito comercial e não comercial; atribuição é apreciada, embora não seja obrigatória: [Unsplash License](https://unsplash.com/license).
 
 ## Publicação
 
-O site é estático e pode ser publicado no GitHub Pages. O Service Worker usa uma nova versão de cache para os navegadores receberem a atualização.
-## Versão v4 (melhorias anteriores)
-
-- **Celular:** layout sem rolagem lateral, safe-area, cabeçalho compacto e equipe em **cartões** no lugar da tabela larga.
-- **Importar planilha:** aceita `.xlsx`, `.xls`, `.csv`, `.tsv`, `.txt` ou texto colado direto do Excel. Cabeçalhos com ou sem acento.
-- **Sincronizar responsáveis:** atualiza o responsável de cada loja pelo **setor** do cadastro (auditorias já salvas não mudam).
-- **Equipe:** colunas "Na lista" (lojas do setor nesta ferramenta) e "Auditadas", destaque âmbar quando difere de "Lojas atendidas", selo NOVO (até 90 dias) e aviso de setores sem cadastro.
-- **Auditoria:** barra de progresso, filtros (Todas / Aguardando / Conferidas / Divergentes), busca por setor e selo de divergência no cartão.
-- **PWA:** cache `cko-v4`, página principal com rede primeiro (atualiza sozinha), logo oficial no cabeçalho e manifest corrigido.
-
-## Versão v5 (rolagem e experiência profissional)
-
-- **Rolagem vertical reforçada:** a página passa a usar o documento como área principal de rolagem, evitando travas causadas por overflow do `body`; o gesto vertical e o zoom do navegador ficam disponíveis em celulares.
-- **Modais de auditoria e reset:** o documento não recebe bloqueio global de rolagem; diálogos fecham ao tocar fora ou pressionar `Esc`, mantêm o foco acessível e evitam confirmar ações destrutivas por engano. O modal de auditoria continua rolável por toque.
-- **Navegação:** botão flutuante **Voltar ao topo** em páginas longas e reposicionamento ao topo ao trocar de aba.
-- **Acessibilidade:** opção para pular direto ao conteúdo principal, zoom não bloqueado e respeito à preferência de movimento reduzido do dispositivo.
-- **PWA:** cache atualizado para `cko-v5`, para substituir os arquivos antigos após a sincronização.
+O site permanece estático e publicado pelo GitHub Pages. Após a sincronização do Service Worker, o navegador passa a servir a versão v6. Em caso de cache antigo persistente, feche e reabra a ferramenta; os dados locais não devem ser apagados para atualizar a interface.

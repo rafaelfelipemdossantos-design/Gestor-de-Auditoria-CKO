@@ -4,167 +4,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#102239">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="CKO Pro">
-    <link rel="apple-touch-icon" href="logo.png">
-    <title>Auditoria CKO Pro</title>
+    <meta name="apple-mobile-web-app-title" content="Auditoria CKO">
+    <meta name="description" content="Painel local de auditorias CKO, diferenças com Retail X e equipe.">
+    <link rel="apple-touch-icon" href="logo-transparent.png">
+    <title>Auditoria CKO · Painel Operacional</title>
     
     <link rel="manifest" href="manifest.json">
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
-        html {
-            min-height: 100%;
-            max-width: 100%;
-            overflow-x: hidden;
-            overflow-y: auto;
-            scroll-behavior: smooth;
-            -webkit-text-size-adjust: 100%;
-        }
-        body {
-            width: 100%;
-            min-height: 100vh;
-            min-height: 100dvh;
-            height: auto !important;
-            margin: 0;
-            overflow: visible !important;
-            font-family: 'Inter', sans-serif;
-            background-color: #f1f5f9;
-            -webkit-tap-highlight-color: transparent;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-y: auto;
-            touch-action: pan-y pinch-zoom;
-            padding-bottom: calc(5rem + env(safe-area-inset-bottom)) !important;
-        }
-        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
-        input:focus, select:focus { outline: 2px solid #4f46e5; outline-offset: 1px; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        
-        /* Estilo para PWA e Safe Areas */
-        header { 
-            padding-top: max(.9rem, env(safe-area-inset-top));
-            padding-bottom: .9rem;
-        }
-        
-        /* Ajuste de inputs para não dar zoom no iOS */
-        input[type="text"], input[type="number"], select {
-            font-size: 16px !important;
-        }
-
-        /* Rolagem independente e segura dentro do modal em telas pequenas */
-        [aria-modal="true"] { overscroll-behavior: contain; touch-action: pan-y; }
-        #auditModal > div {
-            padding-bottom: max(2rem, env(safe-area-inset-bottom));
-            max-height: min(92dvh, 48rem) !important;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior: contain;
-        }
-
-        .active-scale:active {
-            transform: scale(0.98);
-            transition: transform 0.1s;
-        }
-        input,textarea{user-select:text;-webkit-user-select:text}
-        textarea{font-size:16px}
-        .chip{white-space:nowrap;flex:none}
-        #statusChips{touch-action:pan-x pan-y}
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body class="pb-20">
     <a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-slate-900">Pular para o conteúdo principal</a>
-
-    <header class="bg-slate-900 text-white px-4 sticky top-0 z-50 shadow-md">
-        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
-            <div class="flex items-center gap-3 w-full md:w-auto justify-center md:justify-start">
-                <img src="logo.png" alt="CKO Pro" class="w-11 h-11 rounded-full drop-shadow-lg">
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-tight leading-none">AUDITORIA <span class="text-indigo-400">CKO</span></h1>
-                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Smart Management System</p>
-                </div>
-            </div>
-            <div class="flex gap-2 w-full md:w-auto">
-                <button onclick="confirmReset()" aria-label="Resetar" class="active-scale flex-1 md:flex-none bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white p-3 rounded-xl transition-all font-bold text-xs border border-red-500/20 flex items-center justify-center gap-2">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i> <span class="hidden sm:inline">Resetar</span>
-                </button>
-                <button onclick="exportBackup()" class="active-scale flex-1 md:flex-none bg-slate-700 hover:bg-slate-600 p-3 rounded-xl flex items-center justify-center gap-2 transition-all font-bold text-xs text-white" title="Baixar backup de auditorias e equipe">
-                    <i data-lucide="download" class="w-4 h-4"></i> <span class="hidden sm:inline">Backup</span>
-                </button>
-                <label for="restoreInput" class="active-scale flex-1 md:flex-none bg-slate-700 hover:bg-slate-600 p-3 rounded-xl flex items-center justify-center gap-2 transition-all font-bold text-xs text-white cursor-pointer" title="Restaurar backup JSON">
-                    <i data-lucide="upload" class="w-4 h-4"></i> <span class="hidden sm:inline">Restaurar</span>
-                </label>
-                <input id="restoreInput" type="file" accept="application/json,.json" class="hidden" onchange="restoreBackup(event)">
-                <button onclick="exportToExcel()" aria-label="Exportar CSV" class="active-scale flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 p-3 rounded-xl flex items-center justify-center gap-2 transition-all font-bold text-xs text-white">
-                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span class="hidden sm:inline">Exportar CSV</span>
-                </button>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="logo-transparent.png" alt="Símbolo Auditoria CKO">
+            <div><div class="brand-name">AUDITORIA <span>CKO</span></div><div class="brand-caption">Central de operações · Retail</div></div>
+        </div>
+        <div class="topbar-right">
+            <div class="save-state" title="Os dados permanecem no armazenamento local deste navegador"><span class="save-indicator"></span><span id="connectionStatus">Pronto</span><span id="saveStatus">Dados locais</span></div>
+            <div class="toolbar" aria-label="Ações de dados">
+                <button onclick="exportBackup()" class="tool-btn" title="Baixar backup JSON" aria-label="Baixar backup"><i data-lucide="download"></i><span class="tool-label">Backup</span></button>
+                <label for="restoreInput" class="tool-btn" title="Restaurar backup JSON" aria-label="Restaurar backup"><i data-lucide="upload"></i><span class="tool-label">Restaurar</span></label>
+                <input id="restoreInput" type="file" accept="application/json,.json" onchange="restoreBackup(event)">
+                <button onclick="exportToExcel()" class="tool-btn export" title="Exportar auditorias em CSV" aria-label="Exportar auditorias em CSV"><i data-lucide="sheet"></i><span class="tool-label">Exportar</span></button>
+                <button onclick="confirmReset()" class="tool-btn danger" title="Limpar os dados deste dispositivo" aria-label="Limpar base"><i data-lucide="trash-2"></i></button>
             </div>
         </div>
     </header>
+    <div class="app-frame">
+        <aside class="sidebar" aria-label="Navegação principal">
+            <p class="side-label">Operação</p>
+            <nav class="side-nav">
+                <button class="nav-link active" data-view="dashboard" onclick="switchView('dashboard')"><i data-lucide="layout-dashboard"></i><span>Visão geral</span></button>
+                <button class="nav-link" data-view="audit" onclick="switchView('audit')"><i data-lucide="store"></i><span>Lojas e auditorias</span><span id="storeNavCount" class="nav-count">0</span></button>
+                <button class="nav-link" data-view="divergences" onclick="switchView('divergences')"><i data-lucide="circle-alert"></i><span>Divergências</span><span class="nav-count alert divergence-count">0</span></button>
+                <button class="nav-link" data-view="team" onclick="switchView('team')"><i data-lucide="users"></i><span>Equipe</span></button>
+            </nav>
+            <div class="sidebar-spacer"></div>
+            <div class="privacy-note"><strong><i data-lucide="shield-check" style="width:13px;height:13px;display:inline;vertical-align:-2px;margin-right:4px"></i>Seus dados ficam locais</strong>Auditorias e cadastro da equipe são mantidos neste navegador. Faça backup para transferir entre aparelhos.</div>
+            <div class="side-version">CKO CONTROL · v6</div>
+        </aside>
+        <main id="mainContent" tabindex="-1" class="main-content">
+            <div class="page-heading"><div><p class="page-kicker">Painel de controle</p><h1 id="viewTitle">Visão geral</h1><p id="viewSubtitle">Uma leitura rápida da execução e das lojas que precisam de atenção.</p></div><div id="pageDate" class="page-date"></div></div>
 
-    <nav class="max-w-5xl mx-auto px-4 pt-4" aria-label="Seções da ferramenta">
-        <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 card-shadow">
-            <button id="tabAudit" onclick="switchTab('audit')" class="rounded-xl px-4 py-3 text-sm font-black bg-slate-900 text-white" aria-selected="true"><i data-lucide="clipboard-check" class="w-4 h-4 inline mr-1"></i> Auditoria de lojas</button>
-            <button id="tabTeam" onclick="switchTab('team')" class="rounded-xl px-4 py-3 text-sm font-black text-slate-500 hover:bg-slate-100" aria-selected="false"><i data-lucide="users" class="w-4 h-4 inline mr-1"></i> Equipe / Promotores</button>
-        </div>
-    </nav>
-
-    <main id="mainContent" tabindex="-1" class="max-w-5xl mx-auto p-4 space-y-6">
-        <section id="auditSection" class="space-y-6">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow">
-                <div class="flex items-center justify-between mb-1">
-                    <p class="text-[10px] text-slate-500 uppercase font-black">Lojas</p>
-                    <i data-lucide="home" class="w-3 h-3 text-slate-400"></i>
+            <section id="dashboardSection" class="view-panel" aria-label="Visão geral da operação">
+                <div class="hero"><div class="hero-content"><div class="hero-eyebrow">Auditoria de varejo · CKO</div><h2>Encontre a diferença. Resolva com clareza.</h2><p>Uma central de acompanhamento para conferir o CKO físico contra o Retail X, priorizar lojas e agir sem perder o histórico salvo neste aparelho.</p><div class="hero-actions"><button class="hero-cta" onclick="switchView('divergences')"><i data-lucide="scan-search"></i> Analisar divergências <span id="heroDivergenceCount">0</span></button><span class="hero-note">Total CKO = Regular + Papa-Fila + Self</span></div></div></div>
+                <div class="stat-grid">
+                    <div class="stat-card"><div class="stat-top"><span>Lojas na carteira</span><span class="stat-icon"><i data-lucide="store"></i></span></div><strong id="statTotal">0</strong><small>Unidades com ID individual</small></div>
+                    <div class="stat-card good"><div class="stat-top"><span>Conferidas</span><span class="stat-icon"><i data-lucide="badge-check"></i></span></div><strong id="statResolvido">0</strong><small>Auditoria concluída</small></div>
+                    <div class="stat-card warn"><div class="stat-top"><span>Aguardando</span><span class="stat-icon"><i data-lucide="hourglass"></i></span></div><strong id="statPendente">0</strong><small>Sem conclusão confirmada</small></div>
+                    <div class="stat-card alert"><div class="stat-top"><span>Divergências</span><span class="stat-icon"><i data-lucide="triangle-alert"></i></span></div><strong id="statRegistros">0</strong><small>Diferenças em auditorias resolvidas</small></div>
                 </div>
-                <p id="statTotal" class="text-2xl font-black text-slate-800">0</p>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow">
-                <div class="flex items-center justify-between mb-1">
-                    <p class="text-[10px] text-amber-500 uppercase font-black">Faltando</p>
-                    <i data-lucide="clock" class="w-3 h-3 text-amber-400"></i>
+                <div class="dashboard-grid">
+                    <div class="panel-card progress-panel"><div class="panel-heading"><div><h3>Ritmo da auditoria</h3><p>Avanço das lojas com conferência concluída.</p></div><span class="mini-overline">Cobertura</span></div><div class="progress-top"><strong id="progressText">0/0 · 0%</strong><span id="progressCaption">0 lojas concluídas</span></div><div class="progress-track"><div id="progressBar" class="progress-fill" style="width:0%"></div></div><div class="progress-legend"><span class="legend-item"><i class="legend-dot green"></i> Conformes</span><span class="legend-item"><i class="legend-dot red"></i> Divergentes</span><span class="legend-item"><i class="legend-dot amber"></i> Pendentes</span></div></div>
+                    <div class="panel-card quick-panel"><div class="panel-heading"><div><h3>Critério de conferência</h3><p>As contas são comparadas de forma consistente.</p></div><i data-lucide="scale" style="width:17px;height:17px;color:#398c8b"></i></div><div class="quick-metric"><div id="coverageRing" class="quick-ring">0%</div><p><strong>CKO físico × Retail X</strong>Regular, Papa-Fila e Self formam o total. Pendências não entram como divergência confirmada.</p></div><button class="quick-link" onclick="switchView('audit')">Abrir carteira de lojas <i data-lucide="arrow-up-right"></i></button></div>
                 </div>
-                <p id="statPendente" class="text-2xl font-black text-amber-600">0</p>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow">
-                <div class="flex items-center justify-between mb-1">
-                    <p class="text-[10px] text-emerald-500 uppercase font-black">Pronto</p>
-                    <i data-lucide="check-circle" class="w-3 h-3 text-emerald-400"></i>
-                </div>
-                <p id="statResolvido" class="text-2xl font-black text-emerald-600">0</p>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow">
-                <div class="flex items-center justify-between mb-1">
-                    <p class="text-[10px] text-indigo-500 uppercase font-black">Divergência</p>
-                    <i data-lucide="alert-triangle" class="w-3 h-3 text-indigo-400"></i>
-                </div>
-                <p id="statRegistros" class="text-2xl font-black text-indigo-600">0</p>
-            </div>
-        </div>
+                <div class="section-title-row"><div><h2>Lojas que pedem atenção</h2><p>Diferenças confirmadas em auditorias concluídas, ordenadas pelo maior desvio.</p></div><button class="text-link" onclick="switchView('divergences')">Ver painel completo <i data-lucide="arrow-right"></i></button></div>
+                <div id="dashboardDivergences" class="divergence-list"></div>
+                <div id="provisionalAlert" class="provisional-panel" style="display:none"></div>
+                <div class="section-title-row"><div><h2>Conferências recentes</h2><p>Últimos registros salvos no dispositivo.</p></div><button class="text-link" onclick="switchView('audit')">Ver todas as lojas <i data-lucide="arrow-right"></i></button></div>
+                <div class="panel-card" style="padding:4px 17px"><div id="dashboardRecent" class="recent-list"></div></div>
+            </section>
 
-        <div class="bg-white rounded-2xl border border-slate-200 card-shadow p-4"><div class="flex justify-between text-[11px] font-black uppercase text-slate-500 mb-2"><span>Progresso da auditoria</span><span id="progressText">0%</span></div><div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="progressBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width:0%"></div></div></div>
+            <section id="auditSection" class="view-panel hidden" aria-label="Lojas e auditorias">
+                <div class="panel-card" style="padding:15px;margin-bottom:13px"><div class="panel-heading"><div><h3>Carteira de lojas</h3><p>Pesquise por unidade, responsável, setor ou ID e abra uma loja para lançar/editar a conferência.</p></div><span class="mini-overline">64 IDs individuais</span></div></div>
+                <div class="audit-tools"><div class="search-row"><div class="search-box"><i data-lucide="search"></i><input type="text" id="searchInput" placeholder="Buscar loja, responsável, setor ou ID..." oninput="filterStores()" aria-label="Buscar lojas"></div><select id="storeSort" class="select-control" onchange="renderStores()" aria-label="Ordenar lojas"><option value="priority">Prioridade operacional</option><option value="name">Nome A–Z</option><option value="recent">Últimas atualizadas</option></select></div><div id="statusChips" class="status-chips" aria-label="Filtrar por status"></div></div>
+                <div id="storeList" class="store-list"></div>
+            </section>
 
-        <div class="relative">
-            <i data-lucide="search" class="absolute left-4 top-4 text-slate-400 w-5 h-5"></i>
-            <input type="text" id="searchInput" placeholder="Buscar loja, colaborador ou setor..."
-                class="w-full pl-12 pr-4 py-4 rounded-2xl border-none card-shadow outline-none text-slate-700 font-medium"
-                oninput="filterStores()">
-        </div>
+            <section id="divergenceSection" class="view-panel hidden" aria-label="Painel de divergências">
+                <div class="panel-card" style="padding:17px;margin-bottom:13px"><div class="panel-heading"><div><h3>Diferença confirmada, loja por loja</h3><p>Somente auditorias com status Resolvido entram nesta lista. A diferença é <strong>total CKO − Retail X</strong>; CNPJ é informativo e não compõe o total.</p></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="text-link" onclick="exportDivergencesCsv()"><i data-lucide="file-down"></i> Exportar CSV</button><button class="text-link" onclick="printDivergences()"><i data-lucide="printer"></i> Imprimir relatório</button></div></div></div>
+                <div class="div-summary-grid"><div class="div-summary red"><span>Lojas divergentes</span><strong id="divStatTotal">0</strong></div><div class="div-summary red"><span>CKO acima do Retail X</span><strong id="divStatPositive">0</strong></div><div class="div-summary red"><span>Retail X acima do CKO</span><strong id="divStatNegative">0</strong></div><div class="div-summary"><span>Unidades de diferença</span><strong id="divStatGap">0</strong></div></div>
+                <div class="div-filter-row"><div class="search-box"><i data-lucide="search"></i><input id="divergenceSearch" type="text" placeholder="Filtrar por loja, responsável, setor ou ID..." oninput="renderDivergences()" aria-label="Filtrar divergências"></div><select id="divergenceDirection" class="select-control" onchange="renderDivergences()"><option value="all">Todos os sentidos</option><option value="positive">CKO acima do Retail X</option><option value="negative">Retail X acima do CKO</option></select></div>
+                <div id="divergenceList" class="divergence-list large"></div>
+                <div id="divergencePending" class="provisional-panel" style="display:none"></div>
+            </section>
 
-        <div id="statusChips" class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4"></div>
-
-        <div id="storeList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <section id="teamSection" class="hidden space-y-5" aria-label="Equipe e promotores">
+        <section id="teamSection" class="view-panel hidden space-y-5" aria-label="Equipe e promotores">
+            <div class="team-section-title"><h2>Equipe e cobertura</h2><p>Cadastro e distribuição de responsáveis, sempre armazenados neste dispositivo.</p></div>
             <div class="bg-indigo-950 text-white rounded-3xl p-5 md:p-6 shadow-lg">
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
@@ -216,7 +139,16 @@
             </div>
             <p class="text-xs text-slate-400 px-1">Privacidade: os dados ficam no armazenamento local deste navegador e podem ser lidos por quem tiver acesso a este dispositivo. Faça backup apenas em local autorizado. Os logins não aparecem até você escolher “Revelar logins”.</p>
         </section>
-    </main>
+        </main>
+    </div>
+    <nav class="mobile-nav" aria-label="Navegação inferior">
+        <button class="nav-link active" data-view="dashboard" onclick="switchView('dashboard')"><i data-lucide="layout-dashboard"></i><span>Resumo</span></button>
+        <button class="nav-link" data-view="audit" onclick="switchView('audit')"><i data-lucide="store"></i><span>Lojas</span><span class="nav-count" id="mobileStoreCount">0</span></button>
+        <button class="nav-link" data-view="divergences" onclick="switchView('divergences')"><i data-lucide="circle-alert"></i><span>Divergências</span><span class="nav-count alert divergence-count">0</span></button>
+        <button class="nav-link" data-view="team" onclick="switchView('team')"><i data-lucide="users"></i><span>Equipe</span></button>
+    </nav>
+    <button id="scrollToTop" type="button" aria-label="Voltar ao topo" title="Voltar ao topo" onclick="scrollToTop()" class="fixed right-4 bottom-4 hidden z-40 rounded-full bg-slate-900 text-white p-3 shadow-xl ring-1 ring-white/20 hover:bg-indigo-700 active-scale"><i data-lucide="arrow-up" class="w-5 h-5"></i></button>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <div id="auditModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle" class="fixed inset-0 bg-slate-900/60 hidden z-[60] flex items-end md:items-center justify-center backdrop-blur-sm">
         <div class="bg-white w-full max-w-xl rounded-t-[32px] md:rounded-[32px] p-6 shadow-2xl overflow-y-auto max-h-[95vh] no-scrollbar">
@@ -400,18 +332,16 @@
         // Inicialização
         window.onload = () => {
             loadData();
-            updateStats();
-            renderStores();
-            renderTeam();
+            refreshViews();
             lucide.createIcons();
             updateScrollTopButton();
+            updateConnectionStatus();
+            document.getElementById('pageDate').textContent = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).format(new Date());
             window.addEventListener('scroll', updateScrollTopButton, { passive: true });
+            window.addEventListener('online', updateConnectionStatus);
+            window.addEventListener('offline', updateConnectionStatus);
             document.getElementById('requestDate').valueAsDate = new Date();
-            
-            // Registro do Service Worker para PWA
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('sw.js').catch(() => {});
-            }
+            if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
         };
 
         function loadData() {
@@ -445,7 +375,8 @@
         function saveData() {
             localStorage.setItem('aud_stores_final', JSON.stringify(stores));
             localStorage.setItem('aud_data_final', JSON.stringify(audits));
-            updateStats();
+            const label = document.getElementById('saveStatus');
+            if (label) label.textContent = 'Salvo agora';
         }
 
         function calculateTotalCKO() {
@@ -461,70 +392,152 @@
             return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
         }
 
-        function renderStores() {
-            const container = document.getElementById('storeList');
-            const data = getFiltered();
-            
-            if (data.length === 0) {
-                container.innerHTML = `<div class="col-span-full py-20 text-center text-slate-400 font-bold uppercase tracking-widest opacity-30">Nenhum resultado</div>`;
-                return;
-            }
-
-            container.innerHTML = data.map(store => {
-                const audit = audits[store.id];
-                const isPendente = !audit || audit.status === 'Pendente';
-                const diff = (!isPendente && audit.totalCKO !== audit.retailQty) ? audit.totalCKO - audit.retailQty : null;
-                const divBadge = diff === null ? '' : `<span class="inline-block mb-2 text-[10px] font-black bg-red-50 text-red-600 border border-red-100 rounded-md px-2 py-1">Divergência: ${diff > 0 ? '+' : ''}${diff}</span>`;
-                
-                return `
-                    <div onclick="openAudit('${store.id}')" class="bg-white p-5 rounded-[28px] border border-slate-200 card-shadow active-scale cursor-pointer group transition-all">
-                        <div class="flex justify-between items-start mb-4">
-                            <span class="text-[9px] font-black bg-slate-100 text-slate-500 px-2 py-1 rounded-md uppercase tracking-tighter">${escapeHtml(store.id)}</span>
-                            <div class="flex items-center gap-1.5">
-                                <div class="w-2 h-2 rounded-full ${isPendente ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}"></div>
-                                <span class="text-[10px] font-black uppercase ${isPendente ? 'text-amber-600' : 'text-emerald-600'}">
-                                    ${isPendente ? 'Aguardando Auditoria' : 'Auditado'}
-                                </span>
-                            </div>
-                        </div>
-                        ${divBadge}<h3 class="font-black text-slate-800 text-lg leading-tight mb-4 group-hover:text-indigo-600 transition-colors uppercase">${escapeHtml(store.name)}</h3>
-                        <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-50">
-                            <div>
-                                <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Responsável</p>
-                                <p class="text-[11px] font-bold text-slate-600 uppercase truncate">${escapeHtml(store.colab)}</p>
-                            </div>
-                            <div>
-                                <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Canal / Setor</p>
-                                <p class="text-[11px] font-bold text-slate-600 uppercase">${escapeHtml(store.canal)} | ${escapeHtml(store.setor)}</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+        const hasStoredValue = value => value !== undefined && value !== null && String(value).trim() !== '';
+        const numericValue = value => { const n = Number(value); return Number.isFinite(n) ? n : 0; };
+        const countText = value => Number(value || 0).toLocaleString('pt-BR');
+        const signedText = value => `${value > 0 ? '+' : ''}${countText(value)}`;
+        const shortDate = value => {
+            if (!value) return 'Sem data';
+            const d = new Date(`${value}T00:00:00`);
+            return Number.isNaN(d.getTime()) ? escapeHtml(value) : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(d);
+        };
+        function getAuditMetrics(store) {
+            const audit = audits[store.id] || null;
+            if (!audit) return { audit: null, cko: 0, retail: null, delta: null, complete: false, done: false, state: 'pend', provisional: false };
+            const parts = ['ckoRegular', 'ckoPapafila', 'ckoSelf'];
+            const allPartsPresent = parts.every(key => hasStoredValue(audit[key]));
+            const anyPartsPresent = parts.some(key => hasStoredValue(audit[key]));
+            const hasSavedTotal = hasStoredValue(audit.totalCKO);
+            const hasCko = allPartsPresent || hasSavedTotal;
+            const cko = allPartsPresent
+                ? parts.reduce((sum, key) => sum + numericValue(audit[key]), 0)
+                : hasSavedTotal ? numericValue(audit.totalCKO) : 0;
+            const hasRetail = hasStoredValue(audit.retailQty);
+            const complete = hasCko && hasRetail;
+            const retail = hasRetail ? numericValue(audit.retailQty) : null;
+            const delta = complete ? cko - retail : null;
+            const done = audit.status === 'Resolvido' && complete;
+            const state = done ? (delta === 0 ? 'ok' : 'div') : 'pend';
+            return { audit, cko, retail, delta, complete, done, state, provisional: !done && complete && delta !== 0, anyPartsPresent };
         }
-
+        function getConfirmedDivergences() { return stores.map(store => ({ store, metrics: getAuditMetrics(store) })).filter(item => item.metrics.state === 'div'); }
+        function getProvisionalDivergences() { return stores.map(store => ({ store, metrics: getAuditMetrics(store) })).filter(item => item.metrics.provisional); }
+        function makeDivergenceCard(store, compact = false) {
+            const m = getAuditMetrics(store), a = m.audit || {};
+            const id = escapeHtml(store.id);
+            const regular = hasStoredValue(a.ckoRegular) ? numericValue(a.ckoRegular) : '—';
+            const papa = hasStoredValue(a.ckoPapafila) ? numericValue(a.ckoPapafila) : '—';
+            const self = hasStoredValue(a.ckoSelf) ? numericValue(a.ckoSelf) : '—';
+            const responsible = a.colab || store.colab || 'Responsável não informado';
+            const breakdown = `Regular ${regular} + Papa-Fila ${papa} + Self ${self}`;
+            return `<article class="divergence-card ${compact ? 'compact' : ''}" tabindex="0" role="button" aria-label="Revisar divergência de ${escapeHtml(store.name)}" onclick="openAudit('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAudit('${id}')}" >
+                <div class="div-card-head"><div><p class="div-store-name"><span class="div-store-id">${id}</span>${escapeHtml(store.name)}</p><p class="div-store-meta">${escapeHtml(store.canal)} · Setor ${escapeHtml(store.setor)} · ${escapeHtml(responsible)}</p></div><span class="diff-badge">${signedText(m.delta)} ${m.delta > 0 ? 'a mais no CKO' : 'a menos no CKO'}</span></div>
+                <div class="comparison-grid"><div class="comparison-block"><span class="comparison-label">Total físico CKO</span><strong class="comparison-number">${countText(m.cko)}</strong><span class="comparison-detail">${escapeHtml(breakdown)}</span></div><span class="comparison-vs">VS</span><div class="comparison-block retail"><span class="comparison-label">Retail X</span><strong class="comparison-number">${countText(m.retail)}</strong><span class="comparison-detail">Data ${shortDate(a.date)}</span></div><div class="gap-total"><span>Diferença</span><strong>${signedText(m.delta)}</strong></div></div>
+                <div class="div-card-foot"><span>Auditor: ${escapeHtml(responsible)} · ${shortDate(a.date)}</span><button class="div-card-action" onclick="event.stopPropagation();openAudit('${id}')"><i data-lucide="square-pen"></i> Revisar auditoria</button></div>
+            </article>`;
+        }
+        function makeStoreCard(store) {
+            const m = getAuditMetrics(store), a = m.audit || {};
+            const stateLabel = m.state === 'div' ? 'Divergente' : m.state === 'ok' ? 'Conforme' : m.provisional ? 'Pendente · prévia' : 'Aguardando';
+            const stateClass = m.state === 'div' ? 'div' : m.state === 'ok' ? 'done' : '';
+            const metric = m.complete ? `CKO <strong>${countText(m.cko)}</strong> · Retail X <strong>${countText(m.retail)}</strong>` : 'Contagens ainda não concluídas';
+            const delta = m.state === 'div' ? `<span style="color:#c45038;font-weight:900">${signedText(m.delta)}</span>` : '';
+            const id = escapeHtml(store.id);
+            return `<article class="store-card" tabindex="0" role="button" aria-label="Abrir auditoria de ${escapeHtml(store.name)}" onclick="openAudit('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAudit('${id}')}">
+                <div class="store-card-top"><div class="store-card-title"><span class="id-tag">${id}</span><h3>${escapeHtml(store.name)}</h3><div class="store-card-sub">${escapeHtml(store.canal)} · ${escapeHtml(store.setor)} · ${escapeHtml(a.colab || store.colab)}</div></div><span class="status-tag ${stateClass}">${stateLabel}</span></div>
+                <div class="store-card-bottom"><span class="store-card-metrics">${metric} ${delta}</span><button class="card-open" onclick="event.stopPropagation();openAudit('${id}')">Abrir <i data-lucide="arrow-up-right"></i></button></div>
+            </article>`;
+        }
         let statusFilter = 'all';
         function getFiltered() {
-            const term = (document.getElementById('searchInput')?.value || '').toLowerCase();
-            return stores.filter(s => {
-                const a = audits[s.id];
-                const done = a && a.status === 'Resolvido';
-                const div = done && a.totalCKO !== a.retailQty;
-                if (statusFilter === 'pend' && done) return false;
-                if (statusFilter === 'ok' && !(done && !div)) return false;
-                if (statusFilter === 'div' && !div) return false;
-                return !term || [s.name, s.colab, s.id, s.setor, s.canal].join(' ').toLowerCase().includes(term);
+            const term = (document.getElementById('searchInput')?.value || '').toLocaleLowerCase('pt-BR').trim();
+            const sort = document.getElementById('storeSort')?.value || 'priority';
+            let result = stores.filter(store => {
+                const m = getAuditMetrics(store);
+                if (statusFilter === 'pend' && m.state !== 'pend') return false;
+                if (statusFilter === 'ok' && m.state !== 'ok') return false;
+                if (statusFilter === 'div' && m.state !== 'div') return false;
+                return !term || [store.name, store.colab, store.id, store.setor, store.canal, m.audit?.colab].join(' ').toLocaleLowerCase('pt-BR').includes(term);
             });
+            if (sort === 'name') result.sort((a,b) => a.name.localeCompare(b.name,'pt-BR') || a.id.localeCompare(b.id));
+            else if (sort === 'recent') result.sort((a,b) => String(getAuditMetrics(b).audit?.date || '').localeCompare(String(getAuditMetrics(a).audit?.date || '')));
+            else result.sort((a,b) => {
+                const ma=getAuditMetrics(a), mb=getAuditMetrics(b);
+                const rank = m => m.state === 'div' ? 0 : m.provisional ? 1 : m.state === 'pend' ? 2 : 3;
+                return rank(ma)-rank(mb) || Math.abs((mb.delta||0))-Math.abs((ma.delta||0)) || a.name.localeCompare(b.name,'pt-BR');
+            });
+            return result;
+        }
+        function renderStores() {
+            const container = document.getElementById('storeList');
+            if (!container) return;
+            const data = getFiltered();
+            container.innerHTML = data.length ? data.map(makeStoreCard).join('') : `<div class="empty-state" style="grid-column:1/-1"><i data-lucide="search-x"></i><strong>Nenhuma loja encontrada</strong><p>Revise a busca ou escolha outro filtro de status.</p></div>`;
+            lucide.createIcons();
         }
         function filterStores() { renderStores(); }
-        function setStatus(f) { statusFilter = f; updateStats(); renderStores(); }
+        function setStatus(filter) { statusFilter = filter; updateStats(); renderStores(); }
         function updateExtras(total, done, div) {
             const pct = total ? Math.round(done / total * 100) : 0;
-            document.getElementById('progressText').textContent = `${done}/${total} · ${pct}%`;
-            document.getElementById('progressBar').style.width = pct + '%';
-            const items = [['all','Todas',total],['pend','Aguardando',total - done],['ok','Conferidas',done - div],['div','Divergentes',div]];
-            document.getElementById('statusChips').innerHTML = items.map(([k,l,n]) => `<button onclick="setStatus('${k}')" class="chip active-scale px-4 py-2 rounded-full text-xs font-black border ${statusFilter === k ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-500 border-slate-200'}">${l} · ${n}</button>`).join('');
+            const text = `${done}/${total} · ${pct}%`;
+            const p = document.getElementById('progressText'); if (p) p.textContent = text;
+            const caption = document.getElementById('progressCaption'); if (caption) caption.textContent = `${done} de ${total} lojas concluídas`;
+            const bar = document.getElementById('progressBar'); if (bar) bar.style.width = pct + '%';
+            const ring = document.getElementById('coverageRing'); if (ring) ring.textContent = `${pct}%`;
+            const items = [['all','Todas',total],['pend','Aguardando',total-done],['ok','Conformes',done-div],['div','Divergentes',div]];
+            const chips = document.getElementById('statusChips');
+            if (chips) chips.innerHTML = items.map(([k,label,n]) => `<button onclick="setStatus('${k}')" class="chip ${statusFilter===k?'active':''}" aria-pressed="${statusFilter===k}">${label} · ${n}</button>`).join('');
         }
+        function renderDashboard() {
+            const confirmed = getConfirmedDivergences().sort((a,b) => Math.abs(b.metrics.delta)-Math.abs(a.metrics.delta) || a.store.name.localeCompare(b.store.name,'pt-BR'));
+            const target = document.getElementById('dashboardDivergences');
+            if (target) target.innerHTML = confirmed.length ? confirmed.slice(0,5).map(x => makeDivergenceCard(x.store,true)).join('') : `<div class="empty-state"><i data-lucide="circle-check-big"></i><strong>Nenhuma divergência confirmada</strong><p>Quando uma auditoria Resolvida mostrar diferença entre o total CKO e o Retail X, a loja aparecerá aqui. Registros pendentes não são tratados como confirmação.</p></div>`;
+            const recent = stores.map(store => ({store,metrics:getAuditMetrics(store)})).filter(x => x.metrics.audit).sort((a,b) => String(b.metrics.audit.date||'').localeCompare(String(a.metrics.audit.date||''))).slice(0,5);
+            const recentTarget = document.getElementById('dashboardRecent');
+            if (recentTarget) recentTarget.innerHTML = recent.length ? recent.map(({store,metrics:m}) => `<div class="recent-row"><div><div class="recent-store">${escapeHtml(store.name)}</div><div class="recent-meta">${escapeHtml(store.id)} · ${escapeHtml(store.setor)} · ${shortDate(m.audit.date)}</div></div><div class="recent-value">${m.complete?`CKO ${countText(m.cko)} · Retail X ${countText(m.retail)}`:'Contagem incompleta'}</div><span class="recent-status ${m.state==='div'?'alert':m.state==='pend'?'pending':''}">${m.state==='div'?'Divergente':m.state==='ok'?'Conforme':'Pendente'}</span></div>`).join('') : `<div class="empty-state" style="border:0"><i data-lucide="clipboard-list"></i><strong>Sem auditorias recentes</strong><p>Abra uma loja para registrar a primeira conferência.</p></div>`;
+            const provisional = getProvisionalDivergences();
+            const box = document.getElementById('provisionalAlert');
+            if (box) {
+                box.style.display = provisional.length ? 'block' : 'none';
+                box.innerHTML = provisional.length ? `<div class="provisional-heading"><i data-lucide="clock-3"></i>${provisional.length} diferença(s) provisória(s) em auditorias pendentes</div><p>Não entram no total de divergências confirmadas até que o status seja Resolvido. Abra o registro para concluir ou ajustar os valores.</p>${provisional.slice(0,3).map(({store,metrics:m})=>`<div class="provisional-row"><span>${escapeHtml(store.name)} · ${escapeHtml(store.id)} · diferença ${signedText(m.delta)}</span><button onclick="openAudit('${escapeHtml(store.id)}')">Revisar</button></div>`).join('')}` : '';
+            }
+            const heroCount = document.getElementById('heroDivergenceCount'); if (heroCount) heroCount.textContent = confirmed.length;
+            lucide.createIcons();
+        }
+        function renderDivergences() {
+            const all = getConfirmedDivergences();
+            const direction = document.getElementById('divergenceDirection')?.value || 'all';
+            const term = (document.getElementById('divergenceSearch')?.value || '').toLocaleLowerCase('pt-BR').trim();
+            const filtered = all.filter(({store,metrics:m}) => {
+                const directionMatch = direction === 'positive' ? m.delta > 0 : direction === 'negative' ? m.delta < 0 : true;
+                const hay = [store.name,store.id,store.canal,store.setor,store.colab,m.audit?.colab].join(' ').toLocaleLowerCase('pt-BR');
+                return directionMatch && (!term || hay.includes(term));
+            }).sort((a,b) => Math.abs(b.metrics.delta)-Math.abs(a.metrics.delta) || a.store.name.localeCompare(b.store.name,'pt-BR'));
+            const list = document.getElementById('divergenceList');
+            if (list) list.innerHTML = filtered.length ? filtered.map(x => makeDivergenceCard(x.store)).join('') : `<div class="empty-state"><i data-lucide="badge-check"></i><strong>${all.length ? 'Nenhuma loja neste filtro' : 'Nenhuma divergência confirmada'}</strong><p>${all.length ? 'Limpe a busca ou selecione outro sentido da diferença.' : 'As auditorias Resolvidas estão sem diferença no momento. Pendências aparecem separadas abaixo, quando houver valores provisórios.'}</p></div>`;
+            const total=document.getElementById('divStatTotal'), positive=document.getElementById('divStatPositive'), negative=document.getElementById('divStatNegative'), gap=document.getElementById('divStatGap');
+            if(total) total.textContent=countText(all.length);
+            if(positive) positive.textContent=countText(all.filter(x=>x.metrics.delta>0).length);
+            if(negative) negative.textContent=countText(all.filter(x=>x.metrics.delta<0).length);
+            if(gap) gap.textContent=countText(all.reduce((sum,x)=>sum+Math.abs(x.metrics.delta),0));
+            const provisional = getProvisionalDivergences();
+            const pendingBox=document.getElementById('divergencePending');
+            if(pendingBox){pendingBox.style.display=provisional.length?'block':'none';pendingBox.innerHTML=provisional.length?`<div class="provisional-heading"><i data-lucide="clock-3"></i>Prévia — ${provisional.length} diferença(s) ainda pendente(s)</div><p>Não são divergências confirmadas. Complete ou revise o status na auditoria para que os valores sejam classificados corretamente.</p>${provisional.map(({store,metrics:m})=>`<div class="provisional-row"><span>${escapeHtml(store.name)} · ${escapeHtml(store.id)} · CKO ${countText(m.cko)} vs Retail X ${countText(m.retail)} (${signedText(m.delta)})</span><button onclick="openAudit('${escapeHtml(store.id)}')">Abrir auditoria</button></div>`).join('')}`:'';}
+            lucide.createIcons();
+        }
+        function updateStats() {
+            const total = stores.length;
+            const metrics = stores.map(store => getAuditMetrics(store));
+            const done = metrics.filter(m => m.done).length;
+            const pending = total - done;
+            const divergences = metrics.filter(m => m.state === 'div').length;
+            const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=countText(value);};
+            set('statTotal',total); set('statPendente',pending); set('statResolvido',done); set('statRegistros',divergences);
+            set('storeNavCount',total); set('mobileStoreCount',total);
+            document.querySelectorAll('.divergence-count').forEach(el=>{el.textContent=countText(divergences);el.classList.toggle('alert',divergences>0)});
+            updateExtras(total,done,divergences);
+        }
+        function refreshViews() { updateStats(); renderStores(); renderDashboard(); renderDivergences(); renderTeam(); }
 
         function openAudit(id) {
             const store = stores.find(s => s.id === id);
@@ -535,55 +548,42 @@
             document.getElementById('modalSubtitle').innerText = `ID: ${id} | ${store.canal} - ${store.setor}`;
             
             document.getElementById('editColab').value = audit.colab || store.colab;
-            document.getElementById('ckoRegular').value = audit.ckoRegular || '';
-            document.getElementById('ckoPapafila').value = audit.ckoPapafila || '';
-            document.getElementById('ckoSelf').value = audit.ckoSelf || '';
-            document.getElementById('ckoCnpj').value = audit.ckoCnpj || '';
+            document.getElementById('ckoRegular').value = audit.ckoRegular ?? '';
+            document.getElementById('ckoPapafila').value = audit.ckoPapafila ?? '';
+            document.getElementById('ckoSelf').value = audit.ckoSelf ?? '';
+            document.getElementById('ckoCnpj').value = audit.ckoCnpj ?? '';
             document.getElementById('ckoCorreto').value = audit.ckoCorreto || 'Sim';
-            document.getElementById('retailQty').value = audit.retailQty || '';
+            document.getElementById('retailQty').value = audit.retailQty ?? '';
             document.getElementById('auditStatus').value = audit.status || 'Pendente';
             
-            if (audit.date) document.getElementById('requestDate').value = audit.date;
+            const now = new Date();
+            const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+            document.getElementById('requestDate').value = audit.date || today;
             
             calculateTotalCKO();
             toggleModal('auditModal');
         }
 
-        document.getElementById('auditForm').onsubmit = (e) => {
-            e.preventDefault();
+        document.getElementById('auditForm').onsubmit = (event) => {
+            event.preventDefault();
             const id = document.getElementById('currentStoreId').value;
-            
             audits[id] = {
                 colab: document.getElementById('editColab').value.toUpperCase(),
-                ckoRegular: parseInt(document.getElementById('ckoRegular').value) || 0,
-                ckoPapafila: parseInt(document.getElementById('ckoPapafila').value) || 0,
-                ckoSelf: parseInt(document.getElementById('ckoSelf').value) || 0,
-                ckoCnpj: parseInt(document.getElementById('ckoCnpj').value) || 0,
+                ckoRegular: parseInt(document.getElementById('ckoRegular').value, 10) || 0,
+                ckoPapafila: parseInt(document.getElementById('ckoPapafila').value, 10) || 0,
+                ckoSelf: parseInt(document.getElementById('ckoSelf').value, 10) || 0,
+                ckoCnpj: parseInt(document.getElementById('ckoCnpj').value, 10) || 0,
                 ckoCorreto: document.getElementById('ckoCorreto').value,
-                retailQty: parseInt(document.getElementById('retailQty').value) || 0,
+                retailQty: parseInt(document.getElementById('retailQty').value, 10) || 0,
                 totalCKO: calculateTotalCKO(),
                 status: document.getElementById('auditStatus').value,
                 date: document.getElementById('requestDate').value
             };
-            
             saveData();
-            renderStores();
+            refreshViews();
             toggleModal('auditModal');
-            showToast('✅ Auditoria salva com sucesso!');
+            showToast('Auditoria salva neste dispositivo.');
         };
-
-        function updateStats() {
-            const total = stores.length;
-            const resolvidos = Object.values(audits).filter(a => a.status === 'Resolvido').length;
-            const pendentes = total - resolvidos;
-            const divergencias = Object.values(audits).filter(a => a.status === 'Resolvido' && a.totalCKO !== a.retailQty).length;
-
-            document.getElementById('statTotal').innerText = total;
-            document.getElementById('statPendente').innerText = pendentes;
-            document.getElementById('statResolvido').innerText = resolvidos;
-            document.getElementById('statRegistros').innerText = divergencias;
-            updateExtras(total, resolvidos, divergencias);
-        }
 
         let modalReturnFocus = null;
 
@@ -634,16 +634,44 @@
         }
 
 
-        function switchTab(tab) {
-            const audit = tab === 'audit';
-            document.getElementById('auditSection').classList.toggle('hidden', !audit);
-            document.getElementById('teamSection').classList.toggle('hidden', audit);
-            document.getElementById('tabAudit').className = `rounded-xl px-4 py-3 text-sm font-black ${audit ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100'}`;
-            document.getElementById('tabTeam').className = `rounded-xl px-4 py-3 text-sm font-black ${!audit ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100'}`;
-            document.getElementById('tabAudit').setAttribute('aria-selected', String(audit));
-            document.getElementById('tabTeam').setAttribute('aria-selected', String(!audit));
-            if (!audit) renderTeam();
+        function switchView(view) {
+            const config = {
+                dashboard: ['Visão geral','Uma leitura rápida da execução e das lojas que precisam de atenção.'],
+                audit: ['Lojas e auditorias','Pesquise a carteira, acompanhe o status e abra cada unidade para lançar ou revisar a conferência.'],
+                divergences: ['Painel de divergências','Veja cada diferença confirmada entre o total físico CKO e a quantidade do Retail X.'],
+                team: ['Equipe e cobertura','Consulte o cadastro local da equipe, filtre colaboradores e sincronize responsáveis quando necessário.']
+            };
+            if (!config[view]) view = 'dashboard';
+            document.querySelectorAll('.view-panel').forEach(panel => panel.classList.add('hidden'));
+            const target = document.getElementById(view === 'dashboard' ? 'dashboardSection' : view === 'audit' ? 'auditSection' : view === 'divergences' ? 'divergenceSection' : 'teamSection');
+            target?.classList.remove('hidden');
+            document.getElementById('viewTitle').textContent = config[view][0];
+            document.getElementById('viewSubtitle').textContent = config[view][1];
+            document.querySelectorAll('.nav-link[data-view]').forEach(button => {
+                const active = button.dataset.view === view;
+                button.classList.toggle('active', active);
+                if (active) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current');
+            });
+            if (view === 'team') renderTeam();
+            if (view === 'divergences') renderDivergences();
+            if (view === 'audit') renderStores();
             window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+        function updateConnectionStatus() {
+            const el=document.getElementById('connectionStatus');
+            if(el) el.textContent=navigator.onLine?'Online · dados locais':'Offline · dados locais';
+        }
+        function printDivergences() {
+            switchView('divergences');
+            setTimeout(() => window.print(), 250);
+        }
+        function exportDivergencesCsv() {
+            const entries=getConfirmedDivergences();
+            if(!entries.length) return showToast('Não há divergências confirmadas para exportar.');
+            const header=['ID Loja','Unidade','Canal','Setor','Responsável','Data','Regular','Papa-Fila','Self CKO','Total CKO','Retail X','Diferença CKO - Retail X','Status'];
+            const lines=[header,...entries.map(({store,metrics:m})=>[store.id,store.name,store.canal,store.setor,m.audit?.colab||store.colab,m.audit?.date,m.audit?.ckoRegular,m.audit?.ckoPapafila,m.audit?.ckoSelf,m.cko,m.retail,m.delta,m.audit?.status])].map(row=>row.map(csvCell).join(';')).join('\r\n');
+            downloadBlob('\ufeff'+lines,`Divergencias_CKO_${new Date().toISOString().slice(0,10)}.csv`,'text/csv;charset=utf-8;');
+            showToast(`${entries.length} divergência(s) exportada(s).`);
         }
 
         function parseDelimited(text, delimiter) {
@@ -742,7 +770,7 @@
             if (!changes) return showToast('Responsáveis já estão atualizados.');
             if (!confirm(`${changes} loja(s) passarão a usar o responsável do cadastro (pelo setor). Auditorias já salvas não mudam. Continuar?`)) return;
             stores = stores.map(s => by[norm(s.setor)] ? { ...s, colab: by[norm(s.setor)].nome } : s);
-            saveData(); renderStores(); renderTeam();
+            saveData(); refreshViews();
             showToast(`${changes} loja(s) atualizada(s).`);
         }
 
@@ -874,7 +902,7 @@
                 localStorage.setItem('aud_data_final', JSON.stringify(audits));
                 localStorage.setItem('aud_team_v1', JSON.stringify(team));
                 localStorage.setItem('aud_team_source_v1', teamSourceName);
-                updateStats(); renderStores(); renderTeam();
+                refreshViews();
                 showToast('Backup restaurado com sucesso.');
             } catch (error) {
                 alert(`Não foi possível restaurar o backup. ${error.message || ''}`);
@@ -888,45 +916,29 @@
         function executeReset() {
             ['aud_stores_final', 'aud_data_final', 'aud_team_v1', 'aud_team_source_v1'].forEach(key => localStorage.removeItem(key));
             loadData();
-            updateStats();
-            renderStores();
-            renderTeam();
+            refreshViews();
             toggleModal('resetModal');
-            showToast('🗑️ Base de dados limpa!');
+            showToast('Base local limpa e restaurada.');
         }
 
         function showToast(msg) {
             const t = document.getElementById('toast');
             t.innerText = msg;
             t.style.opacity = '1';
-            t.style.bottom = '32px';
             setTimeout(() => {
                 t.style.opacity = '0';
-                t.style.bottom = '16px';
             }, 3000);
         }
 
         function exportToExcel() {
-            if (Object.keys(audits).length === 0) {
-                showToast('❌ Não há dados para exportar');
-                return;
-            }
-
-            // Novas colunas adicionadas no CSV
-            let csv = 'ID Loja;Unidade;Canal;Setor;Colaborador;Regular;Papa Fila;Self CKO;Informativo CNPJ;Qtd Correta?;Total CKO;RetailX;Divergencia;Status;Data\n';
-            
-            stores.forEach(s => {
-                const a = audits[s.id] || {};
-                const div = a.totalCKO !== undefined ? a.totalCKO - a.retailQty : '';
-                csv += [
-                    s.id, s.name, s.canal, s.setor, a.colab || s.colab,
-                    a.ckoRegular || 0, a.ckoPapafila || 0, a.ckoSelf || 0, a.ckoCnpj || 0,
-                    a.ckoCorreto || 'Sim', a.totalCKO || 0, a.retailQty || 0, div, a.status || 'Pendente', a.date || ''
-                ].map(csvCell).join(';') + '\n';
-            });
-
-            // Código de download corrigido e completado
-            downloadBlob("\ufeff" + csv, `Auditoria_CKO_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8;');
+            if (!stores.some(store => audits[store.id])) return showToast('Não há auditorias para exportar.');
+            const header=['ID Loja','Unidade','Canal','Setor','Colaborador','Regular','Papa Fila','Self CKO','Informativo CNPJ','Qtd Correta?','Total CKO','RetailX','Diferença CKO - RetailX','Status','Data'];
+            const rows=[header,...stores.map(store=>{
+                const a=audits[store.id]||{},m=getAuditMetrics(store);
+                return [store.id,store.name,store.canal,store.setor,a.colab||store.colab,a.ckoRegular??'',a.ckoPapafila??'',a.ckoSelf??'',a.ckoCnpj??'',a.ckoCorreto||'Sim',m.complete?m.cko:'',m.retail??'',m.delta??'',a.status||'Pendente',a.date||''];
+            })];
+            const csv=rows.map(row=>row.map(csvCell).join(';')).join('\r\n');
+            downloadBlob('\ufeff'+csv,`Auditoria_CKO_${new Date().toISOString().slice(0,10)}.csv`,'text/csv;charset=utf-8;');
         }
     </script>
 </body>
